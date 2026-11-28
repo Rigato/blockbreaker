@@ -47,6 +47,9 @@ Comandos por target: `build:bridge`, `build:clean`, `package:bridge`,
 
 ## Documentos
 
+`AGENTS.md` é o contrato operacional para agentes e não entra na contagem
+abaixo. Os documentos vivos são seis:
+
 | Documento | Use para | Leitura |
 |---|---|---|
 | [`docs/GDD.md`](docs/GDD.md) | design atual: regras, sistemas, conteúdo, economia | sob demanda, por seção |
