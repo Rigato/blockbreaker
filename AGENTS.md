@@ -8,8 +8,19 @@
   demanda; não carregue o documento inteiro sem necessidade.
 - `docs/archive/` é histórico e read-only: não leia por padrão e não use como
   fonte.
-- Documentos são sempre o estado atual. Não crie handoff, status ou gap analysis
-  versionados; o histórico fica no git e no `CHANGELOG.md`.
+
+## Documentação
+
+A estrutura canônica é fixa: `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
+`docs/QA.md`, `CHANGELOG.md` e `docs/DECISIONS.md`.
+
+- Cada informação tem um dono: estado atual no README, design no GDD,
+  plataforma no PLATFORM, testes no QA, histórico no CHANGELOG e o porquê no
+  DECISIONS. Não duplique.
+- Não crie handoff, status, gap analysis, checklist ou spec versionados.
+- Atualize README/CHANGELOG/DECISIONS quando a mudança exigir.
+- Se uma seção crescer demais, proponha a promoção a documento antes de criar
+  um arquivo novo.
 
 ## Comandos
 
