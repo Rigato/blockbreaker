@@ -18,7 +18,42 @@
 - `src/` jogo, `tests/` testes, `docs/` documentação.
 - Stack: Phaser 3.90, TypeScript estrito, Vite 8, Vitest, Playwright,
   Playgama Bridge 2.4.4.
-- Contexto: `docs/README.md`; consulte sob demanda. `docs/old/` é histórico.
+
+## Documentação
+
+Padrão para este e futuros projetos: **6 documentos**, sempre no estado atual.
+Histórico fica no git, no CHANGELOG e em `docs/archive/`.
+
+| Documento | O que vai nele |
+|---|---|
+| `README.md` | pitch, comandos, estado atual (versão, portais, gates, próximo), mapa dos docs e política de leitura |
+| `docs/GDD.md` | design atual: pilares, loop, regras, sistemas, conteúdo, progressão, economia, ads |
+| `docs/PLATFORM.md` | build, portais, SDK, storage, ads, release, store assets e copy |
+| `docs/QA.md` | gates, matriz de testes, playtest, devices, performance e critério de release |
+| `CHANGELOG.md` | o que mudou por versão, append-only |
+| `docs/DECISIONS.md` | decisões e o porquê, append-only |
+
+Regras:
+
+- Um documento por pergunta; não duplique fatos entre eles. Versão vem de
+  `package.json`, contagens de `validate:content`, mecânica do código/testes.
+- O GDD e a Platform Spec são sempre a versão atual. O “original” de kickoff é
+  o primeiro commit/tag, não um arquivo paralelo.
+- Proposta/ideia não implementada vive em `docs/archive/` com prazo; não vira
+  documento vivo.
+- Não crie handoff/status/gap-analysis versionados. O estado atual é o README.
+- `docs/archive/` não é fonte de verdade e não deve ser lido por padrão.
+- Se uma seção crescer demais, promova-a a documento; não crie documento antes
+  da necessidade.
+
+Leitura padrão para agentes:
+
+1. `AGENTS.md` + `README.md`.
+2. Design/gameplay: seção relevante de `docs/GDD.md`.
+3. Build/portal/release: seção relevante de `docs/PLATFORM.md`.
+4. Testes: `docs/QA.md`.
+5. Histórico/decisões: `CHANGELOG.md` e `docs/DECISIONS.md` via busca.
+6. `docs/archive/` nunca.
 
 ## Regras
 

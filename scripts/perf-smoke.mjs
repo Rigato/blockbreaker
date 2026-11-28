@@ -2,10 +2,10 @@
 /**
  * Optional performance smoke test for Bricklike.
  *
- * It is NOT a replacement for the manual Chrome/Edge test in
- * docs/qa/performance-testing.md. It records requestAnimationFrame frame
- * intervals, long tasks, boot time, JS heap and request errors through
- * Playwright + the Chrome DevTools Protocol.
+ * It is NOT a replacement for the manual Chrome/Edge test in docs/QA.md
+ * (full protocol in docs/archive/qa/performance-testing.md). It records
+ * requestAnimationFrame frame intervals, long tasks, boot time, JS heap and
+ * request errors through Playwright + the Chrome DevTools Protocol.
  *
  * Usage:
  *   npm run build

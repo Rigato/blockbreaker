@@ -5,7 +5,7 @@
 > promo, 3 game cards e 1 vídeo contínuo). As capas, screenshots e previews
 > desta raiz ainda são da **0.6.1** e precisam de regeneração/revisão humana
 > antes de reutilizar nos outros portais. A especificação por plataforma está
-> em [`../docs/store-assets-spec.md`](../docs/store-assets-spec.md).
+> em [`../docs/PLATFORM.md`](../docs/PLATFORM.md).
 
 Assets de loja regenerados a partir do build de produção `0.6.1` (com exceção
 do conjunto Y8 0.8.0). Capas, screenshots, vídeos e painéis How to Play são
@@ -88,5 +88,5 @@ para revisão e fontes HTML/CSS regeneráveis. Veja `vibetoplist/README.md`.
 - **Lagged / Kongregate:** ZIP bridge/clean conforme a spec; requisitos de
   store ainda a confirmar.
 
-Os textos estão em `docs/release/portal-metadata.md`; o checklist manual está em
-`docs/release/submission-checklist.md`.
+Os textos estão em `docs/PLATFORM.md`; o checklist manual está em
+`docs/QA.md` e `docs/PLATFORM.md`.

@@ -1,0 +1,95 @@
+# Decisions — Bricklike
+
+Registro append-only de decisões que não são óbvias pelo código. Cada entrada
+tem contexto, decisão e consequência. Não reescreva entradas antigas; se mudar
+de ideia, adicione uma nova.
+
+## 2026-11-28 — Documentação em 6 documentos, sempre atual
+
+**Contexto:** 23 documentos vivos, handoffs versionados e números duplicados
+divergiam a cada release; agentes gastavam contexto lendo snapshots velhos.
+**Decisão:** manter `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
+`docs/QA.md`, `CHANGELOG.md` e `docs/DECISIONS.md`. O README carrega o estado
+atual; o GDD e a Platform Spec são sempre a versão atual, nunca um “original”
+paralelo. Histórico vai para git/CHANGELOG/archive.
+**Consequência:** não criar `handoff-vX.md`, `status.md`, `gap-analysis.md` ou
+checklists versionados; promover uma seção a documento só quando ela passar do
+teto combinado.
+
+## 2026-11-28 — Ads: rewarded só em `rewarded`, cooldown único de 60 s
+
+**Contexto:** rewarded de 15–30 s resolvia `failed` com o anúncio aberto; o Menu
+dos results não consultava o rewarded e tocava outro ad em sequência.
+**Decisão:** recompensa só no estado `rewarded`; 15 s para abrir e 180 s aberto;
+janela de 500 ms para `closed → rewarded`; cooldown único de 60 s após qualquer
+ad, incluindo wave, results, pause e rewarded; um ad por vez.
+**Consequência:** se outro ad acabou de rodar, a oferta de revive é suprimida e
+a run vai para results. É preferível perder a oferta a encadear anúncios.
+
+## 2026-11-27 — Bridge × clean
+
+**Contexto:** CrazyGames Basic não aceita SDK/ads externos; Playgama/Y8/Lagged/
+itch usam a Bridge.
+**Decisão:** dois targets do mesmo código: `dist/` bridge e `dist-clean/` clean.
+O clean não contém Playgama, SDK/strings do CrazyGames nem ads; storage é
+`localStorage` com fallback para memória.
+**Consequência:** dois ZIPs e manifestos; package valida cada target. Nunca
+enviar o bridge ao CrazyGames nem o clean à Playgama/Y8/Lagged/itch.
+
+## 2026-11-27 — Sem tag/release sem aprovação
+
+**Contexto:** builds locais e publicações manuais em vários portais.
+**Decisão:** tag, GitHub Release e upload em portal só após teste humano e
+aprovação explícita do dono.
+**Consequência:** push para `main` publica GitHub Pages, mas não itch.io,
+Playgama, Y8 ou CrazyGames.
+
+## 2026-11-26 — Playgama Bridge 2.4.4 vendorizado
+
+**Contexto:** a auto-certificação da Playgama reprovou a 0.7.1 por SDK 2.4.1 e
+não pode haver request ao CDN no boot.
+**Decisão:** usar 2.4.4 com runtime local `./playgama-bridge.js` e config na
+raiz do ZIP bridge; validar schema em gate.
+**Consequência:** atualizações de SDK exigem trocar o runtime vendorizado e
+repetir a auto-certificação.
+
+## 2026-11-24 — Pierce como regra base
+
+**Contexto:** o jogo precisava de mais poder sem aumentar ameaça.
+**Decisão:** hit direto da bola que destrói um bloco com excesso ≥1 atravessa;
+igual/menor quica. Só a bola; ferramentas, chefe e elementos não perfuram;
+`phased` blindado bloqueia.
+**Consequência:** Overkill coexiste e fica em observação; se dominar, separar o
+splash para o caso em que a bola quica.
+
+## 2026-11-16 — Três mundos de seis fases e save v3
+
+**Contexto:** a campanha do Mundo I estava fechada e havia espaço para mais
+conteúdo sem mudar o modelo ordinal.
+**Decisão:** Mundos II/III com 6 fases cada; save v3 com `unlockedPhase` 0..18;
+overlap de velocidade entre mundos; Endless abre no clear da fase 6.
+**Consequência:** remapear/reordenar fases no meio custa migração; o modelo
+ordinal é load-bearing.
+
+## 2026-11-12 — Metaprogressão horizontal
+
+**Contexto:** dar retenção sem transformar o jogo em grind ou pay-to-win.
+**Decisão:** Sparks desbloqueiam perks no Workshop; sem bônus permanentes de
+atributos, sem ads por Sparks, sem loot box ou compra de vantagem.
+**Consequência:** economia e catálogo são fechados; mudanças exigem aprovação.
+
+## 2026-11-11 — Sem letterbox/desktop layout
+
+**Contexto:** o jogo é portrait e o iframe desktop é landscape; a decisão foi
+não fazer moldura/letterbox nesta linha.
+**Decisão:** shell portrait centralizado, side art procedural no desktop.
+**Consequência:** legibilidade em iframe desktop é risco residual; reabrir só
+com decisão explícita.
+
+## 2026-11-08 — Escopo inicial do MVP
+
+**Contexto:** primeira build publicável.
+**Decisão:** portrait, block breaker clássico + perks, campanha curta, sem
+chefes no MVP; stack Phaser/TypeScript/Vite.
+**Consequência:** chefes, Endless, mundos e meta vieram depois, sem mudar o
+núcleo de controle.
