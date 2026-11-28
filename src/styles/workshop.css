@@ -896,3 +896,39 @@
     max-height: 34%;
   }
 }
+
+/* Band disclosure: the header is the only control; clusters stay in the DOM. */
+.workshop__band-title {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.workshop__band-title::after {
+  flex: 0 0 auto;
+  color: var(--gold);
+  content: "−";
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.workshop__band[data-collapsed='1'] .workshop__band-title::after {
+  content: "+";
+}
+
+.workshop__band[data-collapsed='1'] .workshop__clusters {
+  display: none;
+}
+
+.workshop__band-title:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 2px;
+}

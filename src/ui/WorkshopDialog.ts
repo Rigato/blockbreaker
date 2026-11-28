@@ -50,6 +50,7 @@ export class WorkshopDialog {
   private selectedId: string | null = null;
   private listMode = false;
   private affordableOnly = false;
+  private readonly collapsedBands = new Set<number>();
   private restoreFocus: HTMLElement | null = null;
 
   constructor(options: WorkshopDialogOptions) {
@@ -226,9 +227,16 @@ export class WorkshopDialog {
       const section = document.createElement('section');
       section.className = 'workshop__band';
       section.dataset.band = String(band);
+      section.dataset.collapsed = this.collapsedBands.has(band) ? '1' : '0';
 
-      const heading = document.createElement('h3');
+      const heading = document.createElement('button');
+      heading.type = 'button';
       heading.className = 'workshop__band-title';
+      heading.dataset.band = String(band);
+      heading.setAttribute(
+        'aria-expanded',
+        String(!this.collapsedBands.has(band)),
+      );
       heading.textContent =
         band === 0
           ? en.workshopStarters
@@ -543,6 +551,23 @@ export class WorkshopDialog {
 
   private readonly handleListClick = (event: MouseEvent): void => {
     if (!(event.target instanceof Element)) return;
+
+    const band = event.target.closest<HTMLButtonElement>('.workshop__band-title');
+    if (band) {
+      const index = Number(band.dataset.band);
+      if (this.collapsedBands.has(index)) this.collapsedBands.delete(index);
+      else this.collapsedBands.add(index);
+      const section = band.closest<HTMLElement>('.workshop__band');
+      if (section) {
+        section.dataset.collapsed = this.collapsedBands.has(index) ? '1' : '0';
+      }
+      band.setAttribute(
+        'aria-expanded',
+        String(!this.collapsedBands.has(index)),
+      );
+      return;
+    }
+
     const button = event.target.closest<HTMLButtonElement>('[data-node-id]');
     if (!button) return;
     const id = button.dataset.nodeId;
