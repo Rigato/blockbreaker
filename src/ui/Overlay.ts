@@ -466,7 +466,9 @@ export class HudOverlay {
   }
 
   private renderPerks(perks: readonly PerkState[]): void {
-    const signature = perks.map((perk) => `${perk.id}:${perk.level}`).join('|');
+    const signature = perks
+      .map((perk) => `${perk.id}:${perk.level}:${perk.modName ?? ''}`)
+      .join('|');
     if (signature === this.perksSignature) return;
     this.perksSignature = signature;
 
@@ -474,8 +476,9 @@ export class HudOverlay {
       ? perks.map((perk) => {
           const item = document.createElement('li');
           item.className = 'overlay__perk';
+          const label = perk.modName ? `${perk.name} · ${perk.modName}` : perk.name;
           item.textContent =
-            perk.maxLevel > 1 ? `${perk.name} · ${en.hudPerkLevel} ${perk.level}` : perk.name;
+            perk.maxLevel > 1 ? `${label} · ${en.hudPerkLevel} ${perk.level}` : label;
           return item;
         })
       : [

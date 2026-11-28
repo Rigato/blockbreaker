@@ -1,4 +1,9 @@
-import type { GameCommands, HudSnapshot, PerkOffer } from '../game/contracts';
+import type {
+  EvolutionOffer,
+  GameCommands,
+  HudSnapshot,
+  PerkOffer,
+} from '../game/contracts';
 import { gameEvents } from '../game/events';
 import { en } from '../i18n/en';
 
@@ -21,7 +26,17 @@ export class LevelUpOverlay {
   private readonly panel: HTMLElement;
   private readonly levelValue: HTMLElement;
   private readonly cards: HTMLElement;
+  private readonly evolution: HTMLElement;
+  private readonly evolutionName: HTMLElement;
+  private readonly evolutionMeta: HTMLElement;
+  private readonly evolutionDesc: HTMLElement;
+  private readonly evolutionHint: HTMLElement;
+  private readonly evolutionPrev: HTMLButtonElement;
+  private readonly evolutionNext: HTMLButtonElement;
+  private readonly evolutionTake: HTMLButtonElement;
   private offers: readonly PerkOffer[] = [];
+  private evolutions: readonly EvolutionOffer[] = [];
+  private evolutionIndex = 0;
   private readonly unsubscribeOffered: () => void;
   private readonly unsubscribeClosed: () => void;
   private visible = false;
@@ -80,16 +95,80 @@ export class LevelUpOverlay {
     this.cards = cards;
     cards.className = 'levelup__cards';
 
+    const evolution = document.createElement('div');
+    this.evolution = evolution;
+    evolution.className = 'levelup__evolution';
+    evolution.hidden = true;
+
+    const evolutionHead = document.createElement('div');
+    evolutionHead.className = 'levelup__evolution-head';
+    const eyebrow = document.createElement('span');
+    eyebrow.className = 'levelup__evolution-eyebrow';
+    eyebrow.textContent = en.levelUpEvolution;
+    const evolutionMeta = document.createElement('span');
+    this.evolutionMeta = evolutionMeta;
+    this.evolutionMeta.className = 'levelup__evolution-meta';
+    evolutionHead.append(eyebrow, evolutionMeta);
+
+    const evolutionBody = document.createElement('div');
+    evolutionBody.className = 'levelup__evolution-body';
+
+    const prev = document.createElement('button');
+    this.evolutionPrev = prev;
+    prev.type = 'button';
+    prev.className = 'levelup__evolution-arrow levelup__evolution-prev';
+    prev.textContent = '‹';
+    prev.setAttribute('aria-label', 'Previous evolution');
+    prev.addEventListener('click', (event) => {
+      event.stopPropagation();
+      this.cycleEvolution(-1);
+    });
+
+    const take = document.createElement('button');
+    this.evolutionTake = take;
+    take.type = 'button';
+    take.className = 'levelup__evolution-card';
+    take.addEventListener('click', () => this.chooseEvolution());
+
+    const name = document.createElement('span');
+    this.evolutionName = name;
+    name.className = 'levelup__evolution-name';
+
+    const desc = document.createElement('span');
+    this.evolutionDesc = desc;
+    desc.className = 'levelup__evolution-desc';
+
+    take.append(name, desc);
+
+    const next = document.createElement('button');
+    this.evolutionNext = next;
+    next.type = 'button';
+    next.className = 'levelup__evolution-arrow levelup__evolution-next';
+    next.textContent = '›';
+    next.setAttribute('aria-label', 'Next evolution');
+    next.addEventListener('click', (event) => {
+      event.stopPropagation();
+      this.cycleEvolution(1);
+    });
+
+    evolutionBody.append(prev, take, next);
+
+    const evolutionHint = document.createElement('p');
+    this.evolutionHint = evolutionHint;
+    evolutionHint.className = 'levelup__evolution-hint';
+
+    evolution.append(evolutionHead, evolutionBody, evolutionHint);
+
     const hint = document.createElement('p');
     hint.className = 'levelup__hint';
     hint.textContent = en.levelUpKeys;
 
-    panel.append(head, subtitle, paused, cards, hint);
+    panel.append(head, subtitle, paused, cards, evolution, hint);
     overlay.append(panel);
     options.root.append(overlay);
 
-    this.unsubscribeOffered = gameEvents.on('levelup:offered', ({ offers, level: offeredLevel }) => {
-      this.present(offers, offeredLevel);
+    this.unsubscribeOffered = gameEvents.on('levelup:offered', ({ offers, evolutions, level: offeredLevel }) => {
+      this.present(offers, evolutions, offeredLevel);
     });
     this.unsubscribeClosed = gameEvents.on('levelup:closed', () => {
       this.hide();
@@ -110,8 +189,14 @@ export class LevelUpOverlay {
     this.overlay.remove();
   }
 
-  private present(offers: readonly PerkOffer[], level: number): void {
+  private present(
+    offers: readonly PerkOffer[],
+    evolutions: readonly EvolutionOffer[],
+    level: number,
+  ): void {
     this.offers = offers;
+    this.evolutions = evolutions;
+    this.evolutionIndex = 0;
     this.chosenId = null;
     this.levelValue.textContent = `${en.levelUpLevel} ${level}`;
 
@@ -119,14 +204,64 @@ export class LevelUpOverlay {
     offers.forEach((offer, index) => {
       this.cards.append(this.buildCard(offer, index));
     });
+    this.renderEvolution();
 
-    if (offers.length === 0) {
+    if (offers.length === 0 && evolutions.length === 0) {
       // Nothing to choose from: never fabricate an offer. Keep the flow closed.
       this.hide();
       return;
     }
 
     this.show();
+  }
+
+  private renderEvolution(): void {
+    const current = this.evolutions[this.evolutionIndex];
+    this.evolution.hidden = current === undefined;
+    if (!current) return;
+
+    this.evolutionMeta.textContent = `${current.parentName} · Lv ${current.parentLevel}`;
+    this.evolutionName.textContent = current.name;
+    this.evolutionDesc.textContent = current.description;
+    this.evolutionHint.textContent =
+      `${en.levelUpEvolutionUses} · ${en.levelUpEvolutionLocks.replace('{{perk}}', current.parentName)}`;
+    const multiple = this.evolutions.length > 1;
+    this.evolutionTake.disabled = false;
+    this.evolutionPrev.disabled = !multiple;
+    this.evolutionNext.disabled = !multiple;
+    this.evolutionPrev.setAttribute('aria-hidden', String(!multiple));
+    this.evolutionNext.setAttribute('aria-hidden', String(!multiple));
+    this.evolutionTake.setAttribute(
+      'aria-label',
+      `${en.levelUpEvolution}: ${current.name}, ${en.levelUpEvolutionUses}`,
+    );
+  }
+
+  private cycleEvolution(direction: number): void {
+    if (this.evolutions.length <= 1 || this.chosenId !== null) return;
+    this.evolutionIndex =
+      (this.evolutionIndex + direction + this.evolutions.length) %
+      this.evolutions.length;
+    this.renderEvolution();
+  }
+
+  private chooseEvolution(): void {
+    if (!this.visible || this.chosenId !== null) return;
+    const current = this.evolutions[this.evolutionIndex];
+    if (!current) return;
+    this.chosenId = current.id;
+    this.overlay.dataset.chosen = current.id;
+    this.disableAll();
+    this.controller.chooseEvolution(current.id);
+  }
+
+  private disableAll(): void {
+    for (const card of Array.from(this.cards.querySelectorAll<HTMLButtonElement>('.levelup__card'))) {
+      card.disabled = true;
+    }
+    this.evolutionPrev.disabled = true;
+    this.evolutionNext.disabled = true;
+    this.evolutionTake.disabled = true;
   }
 
   private buildCard(offer: PerkOffer, index: number): HTMLButtonElement {
@@ -189,8 +324,8 @@ export class LevelUpOverlay {
 
     this.chosenId = perkId;
     this.overlay.dataset.chosen = perkId;
+    this.disableAll();
     for (const card of Array.from(this.cards.querySelectorAll<HTMLButtonElement>('.levelup__card'))) {
-      card.disabled = true;
       card.classList.toggle('is-chosen', card.dataset.perkId === perkId);
     }
 
@@ -207,7 +342,8 @@ export class LevelUpOverlay {
     window.requestAnimationFrame(() => {
       if (!this.visible) return;
       const first = this.cards.querySelector<HTMLButtonElement>('.levelup__card');
-      first?.focus({ preventScroll: true });
+      if (first) first.focus({ preventScroll: true });
+      else if (!this.evolution.hidden) this.evolutionTake.focus({ preventScroll: true });
     });
   }
 
@@ -217,6 +353,9 @@ export class LevelUpOverlay {
     this.overlay.hidden = true;
     delete this.overlay.dataset.chosen;
     this.cards.replaceChildren();
+    this.evolutions = [];
+    this.evolutionIndex = 0;
+    this.evolution.hidden = true;
     this.chosenId = null;
     delete document.documentElement.dataset.levelup;
 
@@ -230,7 +369,9 @@ export class LevelUpOverlay {
 
     if (event.key === 'Tab') {
       const focusable = Array.from(
-        this.panel.querySelectorAll<HTMLElement>('.levelup__card:not(:disabled)'),
+        this.panel.querySelectorAll<HTMLElement>(
+          '.levelup__card:not(:disabled), .levelup__evolution-card:not(:disabled), .levelup__evolution-arrow:not(:disabled)',
+        ),
       );
       if (focusable.length === 0) return;
 
@@ -253,6 +394,29 @@ export class LevelUpOverlay {
       event.preventDefault();
       event.stopPropagation();
       this.choose(offer.id);
+      return;
+    }
+
+    if (event.key === '4' && !this.evolution.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.chooseEvolution();
+      return;
+    }
+
+    if (event.key === '[' || event.key === 'ArrowLeft') {
+      if (this.evolution.hidden) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.cycleEvolution(-1);
+      return;
+    }
+
+    if (event.key === ']' || event.key === 'ArrowRight') {
+      if (this.evolution.hidden) return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.cycleEvolution(1);
       return;
     }
 

@@ -3,6 +3,22 @@
 Formato: versão, data e mudanças de produto/build. O histórico detalhado de
 design fica no git; os documentos antigos estão em `docs/archive/`.
 
+## v0.9.0 — 2026-11-28
+
+- Catálogo base em 17 perks (10 starters + 7 unlocks) e 19 perk mods; total de
+  925 Sparks, 370 só nos mains.
+- Workshop em árvore por perk-base: Starters + Tiers 1–4, nós principais e
+  subnós, detalhe fixo, toggle Tree/List e filtro Affordable.
+- Mods são evoluções: comprados no Workshop, escolhidos no level-up, um ativo
+  por perk por run; o slot consome o level-up e trava os outros ramos da base.
+- Momentum removido; migração devolve 35 Sparks.
+- Boss Slayer vira mod de Power Ball com cargas visíveis e persistentes.
+- Laser Focus, Overcharge e Conductor viram mods do Prism Laser; IDs antigos
+  preservados.
+- Save v3 mantido; `meta.unlocks` aceita perks e mods.
+- Gates: 468 unit / 38 arquivos; 49 E2E; conteúdo 19 fases / 71 ondas / 2.781
+  blocos / 9.392 XP.
+
 ## v0.8.1 — 2026-11-28
 
 - Corrige o rewarded revive na Playgama: 15 s para abrir, 180 s com o anúncio

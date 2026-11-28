@@ -2,7 +2,7 @@ import type { GameCommands, HudSnapshot, PhaseSelectInfo } from '../game/contrac
 import { en } from '../i18n/en';
 import '../styles/menu-footer.css';
 
-const APP_VERSION = '0.8.1';
+const APP_VERSION = '0.9.0';
 
 export interface MenuOptions {
   root: HTMLElement;
@@ -551,8 +551,12 @@ export class Menu {
 
   private updateWorkshop(snapshot: HudSnapshot): void {
     const sparks = snapshot.sparks ?? 0;
-    const unlocked = Math.max(0, snapshot.perksUnlocked ?? 0);
-    const total = Math.max(0, snapshot.perksTotal ?? 0);
+    const unlocked =
+      Math.max(0, snapshot.perksUnlocked ?? 0) +
+      Math.max(0, snapshot.modsUnlocked ?? 0);
+    const total =
+      Math.max(0, snapshot.perksTotal ?? 0) +
+      Math.max(0, snapshot.modsTotal ?? 0);
     const left = Math.max(0, total - unlocked);
     const progress = total > 0 ? Math.min(1, unlocked / total) : 0;
 

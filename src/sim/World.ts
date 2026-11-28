@@ -55,6 +55,12 @@ export interface Ball {
   sticky: boolean;
   /** Milliseconds before a sticky ball releases itself; 0 when not sticky. */
   stickyHoldRemainingMs: number;
+  /** Milliseconds the ball has been held by Sticky Paddle this catch. */
+  stickyHeldMs: number;
+  /** Damage added to the next block/boss hits, from mods. */
+  damageBonus: number;
+  /** Block/boss hits still receiving `damageBonus`. */
+  damageBonusHits: number;
   spawnGraceMs: number;
   /** Milliseconds since the last block/paddle impact. */
   sinceInteractionMs: number;
@@ -116,6 +122,8 @@ export interface Block {
   armored?: boolean;
   /** Splitting blocks stop after the configured generation. */
   generation?: number;
+  /** Foresight Marked Path: remaining time this block keeps its mark. */
+  markedMs?: number;
 }
 
 export interface Projectile {
@@ -337,7 +345,7 @@ export class World {
   private bombardierKillProgress = 0;
   private bombardierChargeArmed = false;
   private bossSlayerKillProgress = 0;
-  private bossSlayerChargeArmed = false;
+  private bossSlayerCharges = 0;
   private hotStreakRemainingMsValue = 0;
   /** Paddle hits counted towards the next Shield Bash shockwave. */
   private shieldBashHits = 0;
@@ -505,7 +513,11 @@ export class World {
 
   /** True when Boss Slayer's next direct boss hit deals bonus damage. */
   get bossSlayerArmed(): boolean {
-    return this.bossSlayerChargeArmed;
+    return this.bossSlayerCharges > 0;
+  }
+
+  get bossSlayerChargeCount(): number {
+    return this.bossSlayerCharges;
   }
 
   /** Destroyed blocks counted towards the next Boss Slayer charge. */
@@ -609,8 +621,6 @@ export class World {
     this.explosiveCoreProgress = 0;
     this.bombardierKillProgress = 0;
     this.bombardierChargeArmed = false;
-    this.bossSlayerKillProgress = 0;
-    this.bossSlayerChargeArmed = false;
     this.hotStreakRemainingMsValue = 0;
     this.shieldBashHits = 0;
     this.safetyChargesValue = this.modifiersValue.safetyNetCharges;
@@ -709,19 +719,39 @@ export class World {
       laserTargetBonus: Math.max(0, Math.floor(modifiers.laserTargetBonus)),
       laserWidthMultiplier: Math.max(0.1, modifiers.laserWidthMultiplier),
       laserCooldownMultiplier: Math.max(0.1, modifiers.laserCooldownMultiplier),
-      momentumDamageStep: Math.max(0, modifiers.momentumDamageStep),
-      momentumDamageCap: Math.max(0, modifiers.momentumDamageCap),
-      momentumXpStep: Math.max(0, modifiers.momentumXpStep),
-      momentumXpCap: Math.max(0, modifiers.momentumXpCap),
       reviveCharges: Math.max(0, Math.floor(modifiers.reviveCharges)),
+      reviveBalls: Math.max(1, Math.floor(modifiers.reviveBalls)),
+      safetyNetBounceBonus: Math.max(0, modifiers.safetyNetBounceBonus),
+      safetyNetBounceHits: Math.max(0, Math.floor(modifiers.safetyNetBounceHits)),
+      paddleChargeBonus: Math.max(0, Math.floor(modifiers.paddleChargeBonus)),
+      paddleChargeSpeed: Math.max(0, modifiers.paddleChargeSpeed),
+      foresightMarkBonus: Math.max(0, modifiers.foresightMarkBonus),
+      multiballRelayMs:
+        modifiers.multiballRelayMs !== null && modifiers.multiballRelayMs > 0
+          ? modifiers.multiballRelayMs
+          : null,
+      quickStudyCompoundStep: Math.max(0, modifiers.quickStudyCompoundStep),
+      quickStudyCompoundCap: Math.max(0, modifiers.quickStudyCompoundCap),
+      turretFocus: modifiers.turretFocus,
+      turretFocusRefund: Math.max(0, modifiers.turretFocusRefund),
+      critShatterDamage: Math.max(0, modifiers.critShatterDamage),
+      explosiveCoreWide: modifiers.explosiveCoreWide,
+      stickyHoldDamageStep: Math.max(0, modifiers.stickyHoldDamageStep),
+      stickyHoldMaxBonus: Math.max(0, modifiers.stickyHoldMaxBonus),
+      giantBallCrushDamage: Math.max(0, modifiers.giantBallCrushDamage),
+      overkillDeepCut: modifiers.overkillDeepCut,
+      overkillDeepCutDamage: Math.max(0, modifiers.overkillDeepCutDamage),
       bombardierEvery:
         modifiers.bombardierEvery !== null && modifiers.bombardierEvery > 0
           ? Math.floor(modifiers.bombardierEvery)
           : null,
+      bombardierCenterDamage: Math.max(0, modifiers.bombardierCenterDamage),
+      bombardierRingDamage: Math.max(0, modifiers.bombardierRingDamage),
       bossSlayerEvery:
         modifiers.bossSlayerEvery !== null && modifiers.bossSlayerEvery > 0
           ? Math.floor(modifiers.bossSlayerEvery)
           : null,
+      bossSlayerDamage: Math.max(0, modifiers.bossSlayerDamage),
       hotStreakHits: Math.max(0, Math.floor(modifiers.hotStreakHits)),
       hotStreakDamage: Math.max(0, Math.floor(modifiers.hotStreakDamage)),
       hotStreakDurationMs: Math.max(0, modifiers.hotStreakDurationMs),
@@ -731,6 +761,7 @@ export class World {
           ? Math.floor(modifiers.shieldBashEvery)
           : null,
       shieldBashDamage: Math.max(0, modifiers.shieldBashDamage),
+      shieldBashBottomDamage: Math.max(0, modifiers.shieldBashBottomDamage),
       shieldBashRows: Math.max(0, Math.floor(modifiers.shieldBashRows)),
       conductorChainFactor: Math.max(0, modifiers.conductorChainFactor),
       bossDamageBonus: Math.max(0, modifiers.bossDamageBonus),
@@ -747,7 +778,7 @@ export class World {
     }
     if (previousBossSlayerEvery !== this.modifiersValue.bossSlayerEvery) {
       this.bossSlayerKillProgress = 0;
-      this.bossSlayerChargeArmed = false;
+      this.bossSlayerCharges = 0;
     }
     if (
       previousHotStreakDamage !== this.modifiersValue.hotStreakDamage ||
@@ -764,6 +795,12 @@ export class World {
     this.laserCooldownLeftMs = 0;
     this.laserBeamFx = null;
     this.applyEffectiveSize();
+  }
+
+  /** Clears Boss Slayer progress when a new run starts. */
+  resetBossSlayer(): void {
+    this.bossSlayerKillProgress = 0;
+    this.bossSlayerCharges = 0;
   }
 
   /** Reloads Safety Net charges at the start of a wave. */
@@ -810,6 +847,9 @@ export class World {
       stuck: true,
       sticky: false,
       stickyHoldRemainingMs: 0,
+      stickyHeldMs: 0,
+      damageBonus: 0,
+      damageBonusHits: 0,
       spawnGraceMs: BALL_SPAWN_GRACE_MS,
       sinceInteractionMs: 0,
       horizontalMs: 0,
@@ -836,6 +876,9 @@ export class World {
       stuck: false,
       sticky: false,
       stickyHoldRemainingMs: 0,
+      stickyHeldMs: 0,
+      damageBonus: 0,
+      damageBonusHits: 0,
       spawnGraceMs: BALL_SPAWN_GRACE_MS,
       sinceInteractionMs: 0,
       horizontalMs: 0,
@@ -868,6 +911,9 @@ export class World {
         stuck: false,
         sticky: false,
         stickyHoldRemainingMs: 0,
+        stickyHeldMs: 0,
+        damageBonus: 0,
+        damageBonusHits: 0,
         spawnGraceMs: BALL_SPAWN_GRACE_MS,
         sinceInteractionMs: 0,
         horizontalMs: 0,
@@ -982,11 +1028,11 @@ export class World {
     this.applyDamage(target, damage, -1, false, false);
   }
 
-  fireProjectile(): Projectile | null {
+  fireProjectile(x = this.paddle.x): Projectile | null {
     if (this.projectiles.length >= MAX_PROJECTILES) return null;
     const projectile: Projectile = {
       id: this.nextId++,
-      x: this.paddle.x,
+      x,
       y: this.paddle.y - this.paddle.height / 2 - 6,
       vx: 0,
       vy: -900,
@@ -1008,6 +1054,8 @@ export class World {
       this.timeLimitRemainingMsValue = 10_000;
     }
     const ball = this.spawnStuckBall();
+    const extra = Math.max(0, this.modifiersValue.reviveBalls - 1);
+    if (extra > 0) this.spawnPerkBalls(extra);
     this.pushEvent({ type: 'revive', ballId: ball.id });
     return true;
   }
@@ -1044,6 +1092,7 @@ export class World {
     this.applyLastBlockMagnet(dt);
     this.updateBoss(dt, dtMs);
     this.updateBalls(dt, dtMs);
+    this.updateMarkedPath(dtMs);
     this.updateTurret(dtMs);
     this.updateProjectiles(dt);
     this.updateOutcome();
@@ -1094,10 +1143,16 @@ export class World {
     const interval = this.modifiersValue.turretInterval;
     if (interval === null) return;
     this.turretTimerMs += dtMs;
+    const target = this.modifiersValue.turretFocus
+      ? this.balls.reduce<Ball | null>(
+          (lowest, ball) => (lowest === null || ball.y > lowest.y ? ball : lowest),
+          null,
+        )
+      : null;
     let shots = 0;
     while (this.turretTimerMs >= interval && shots < 4) {
       this.turretTimerMs -= interval;
-      this.fireProjectile();
+      this.fireProjectile(target?.x ?? this.paddle.x);
       shots += 1;
     }
     if (this.turretTimerMs >= interval) this.turretTimerMs = interval - 1;
@@ -1687,10 +1742,22 @@ export class World {
 
     ball.vx = Math.sin(angle) * speed;
     ball.vy = -Math.cos(angle) * speed;
+    if (ball.sticky && this.modifiersValue.stickyHoldDamageStep > 0) {
+      const bonus = Math.min(
+        this.modifiersValue.stickyHoldMaxBonus,
+        Math.floor(ball.stickyHeldMs / GAME_CONFIG.perks.stickyHoldStepMs) *
+          this.modifiersValue.stickyHoldDamageStep,
+      );
+      if (bonus > 0) {
+        ball.damageBonus = Math.max(ball.damageBonus, bonus);
+        ball.damageBonusHits = Math.max(ball.damageBonusHits, 1);
+      }
+    }
     ball.stuck = false;
     this.ballLaunched = true;
     ball.sticky = false;
     ball.stickyHoldRemainingMs = 0;
+    ball.stickyHeldMs = 0;
     ball.spawnGraceMs = BALL_SPAWN_GRACE_MS;
     ball.sinceInteractionMs = 0;
     this.pushEvent({ type: 'ball:launched', ballId: ball.id });
@@ -1708,6 +1775,7 @@ export class World {
         // stays attached until the player launches it.
         if (ball.sticky && ball.stickyHoldRemainingMs > 0) {
           ball.stickyHoldRemainingMs = Math.max(0, ball.stickyHoldRemainingMs - dtMs);
+          ball.stickyHeldMs += dtMs;
           if (ball.stickyHoldRemainingMs <= 0) this.launchBall(ball);
         }
         continue;
@@ -2059,11 +2127,23 @@ export class World {
     ball.vx = vx;
     ball.vy = vy;
 
+    if (
+      this.modifiersValue.paddleChargeBonus > 0 &&
+      Math.abs(this.paddle.vx) >= this.modifiersValue.paddleChargeSpeed
+    ) {
+      ball.damageBonus = Math.max(
+        ball.damageBonus,
+        this.modifiersValue.paddleChargeBonus,
+      );
+      ball.damageBonusHits = Math.max(ball.damageBonusHits, 1);
+    }
+
     // Sticky Paddle catches the ball; it releases on input or after the hold.
     if (this.modifiersValue.stickyPaddle) {
       ball.stuck = true;
       ball.sticky = true;
       ball.stickyHoldRemainingMs = GAME_CONFIG.perks.stickyHoldMs;
+      ball.stickyHeldMs = 0;
       ball.vx = 0;
       ball.vy = 0;
       this.parkBall(ball);
@@ -2113,8 +2193,15 @@ export class World {
     });
 
     // Shockwave damage is secondary: it never triggers Overkill or links.
+    const bottomDamage = this.modifiersValue.shieldBashBottomDamage;
     for (const target of targets) {
-      this.applyDamage(target, damage, -1, false, false);
+      this.applyDamage(
+        target,
+        target.row === maxRow && bottomDamage > 0 ? bottomDamage : damage,
+        -1,
+        false,
+        false,
+      );
     }
   }
 
@@ -2141,12 +2228,18 @@ export class World {
     this.pushEvent({
       type: 'combo:changed',
       count: this.comboCount,
-      multiplier: this.momentumDamageMultiplier(this.comboCount),
+      multiplier: 1,
     });
 
-    let damage = this.ballHitDamage(this.comboCount);
+    let damage = this.ballHitDamage(ball);
+    if (block.markedMs !== undefined && block.markedMs > 0) {
+      damage += this.modifiersValue.foresightMarkBonus;
+      block.markedMs = 0;
+    }
+    let critical = false;
     if (this.modifiersValue.critChance > 0 && this.rng() < this.modifiersValue.critChance) {
       damage = Math.max(1, Math.round(damage * this.modifiersValue.critMultiplier));
+      critical = true;
       this.pushEvent({ type: 'critical', blockId: block.id, ballId: ball.id, damage });
     }
 
@@ -2157,8 +2250,15 @@ export class World {
 
     const hpBefore = block.hp;
     const destroyed = this.applyDamage(block, damage, ball.id, true, true);
+    if (critical && this.modifiersValue.critShatterDamage > 0) {
+      this.splashNeighbour(block, this.modifiersValue.critShatterDamage);
+    }
+    if (ball.damageBonusHits > 0) {
+      ball.damageBonusHits -= 1;
+      if (ball.damageBonusHits <= 0) ball.damageBonus = 0;
+    }
     // Require a full point of excess: 2 damage vs 2 HP destroys and bounces;
-    // 3 vs 2 pierces. Fractional Momentum damage cannot sneak past the gate.
+    // 3 vs 2 pierces.
     const pierced = destroyed && damage - hpBefore >= 1 - 1e-9;
     if (pierced) {
       this.pushEvent({
@@ -2176,32 +2276,26 @@ export class World {
     return pierced;
   }
 
-  /** Ball damage including Momentum and an active Hot Streak buff. */
-  private ballHitDamage(comboCount: number): number {
-    const momentum = this.momentumDamageMultiplier(comboCount);
+  /** Ball damage including an active Hot Streak buff and mod charges. */
+  private ballHitDamage(ball: Ball): number {
     const hotStreak =
       this.hotStreakRemainingMsValue > 0 ? this.modifiersValue.hotStreakDamage : 0;
-    return Math.max(1, this.modifiersValue.ballDamage * momentum + hotStreak);
-  }
-
-  private momentumDamageMultiplier(comboCount: number): number {
-    return (
-      1 +
-      Math.min(
-        this.modifiersValue.momentumDamageCap,
-        Math.max(0, comboCount) * this.modifiersValue.momentumDamageStep,
-      )
+    return Math.max(
+      1,
+      this.modifiersValue.ballDamage + hotStreak + ball.damageBonus,
     );
   }
 
-  private momentumXpMultiplier(): number {
-    return (
-      1 +
-      Math.min(
-        this.modifiersValue.momentumXpCap,
-        this.comboCount * this.modifiersValue.momentumXpStep,
-      )
+  /** Splashes damage to one orthogonal neighbour; used by Shatter. */
+  private splashNeighbour(block: Block, damage: number): void {
+    const neighbour = this.blocks.find(
+      (candidate) =>
+        candidate !== block &&
+        Math.abs(candidate.row - block.row) + Math.abs(candidate.col - block.col) === 1,
     );
+    if (neighbour) {
+      this.applyDamage(neighbour, damage, -1, false, false, 'tool');
+    }
   }
 
   /** Activates or refreshes Hot Streak once the streak threshold is reached. */
@@ -2315,6 +2409,23 @@ export class World {
     for (const target of targets) {
       this.applyDamage(target, damage, sourceBallId, false, false, 'tool');
     }
+    if (this.modifiersValue.overkillDeepCut && this.modifiersValue.overkillDeepCutDamage > 0) {
+      const diagonals = this.blocks.filter(
+        (candidate) =>
+          Math.abs(candidate.row - block.row) === 1 &&
+          Math.abs(candidate.col - block.col) === 1,
+      );
+      for (const target of diagonals) {
+        this.applyDamage(
+          target,
+          this.modifiersValue.overkillDeepCutDamage,
+          -1,
+          false,
+          false,
+          'tool',
+        );
+      }
+    }
   }
 
   private propagateLinks(block: Block, sourceBallId: number): void {
@@ -2351,7 +2462,7 @@ export class World {
     this.pushEvent({
       type: 'combo:changed',
       count: 0,
-      multiplier: this.momentumDamageMultiplier(0),
+      multiplier: 1,
     });
   }
 
@@ -2370,16 +2481,9 @@ export class World {
           (multiplier?.scoreFactor ?? 1),
       ),
     );
-    // Keep two decimals so small percentage bonuses such as Momentum's +2%
-    // are not rounded away on 1 HP blocks.
     const xp = Math.max(
       0,
-      Math.round(
-        block.maxHp *
-          this.momentumXpMultiplier() *
-          (multiplier?.xpFactor ?? 1) *
-          100,
-      ) / 100,
+      Math.round(block.maxHp * (multiplier?.xpFactor ?? 1) * 100) / 100,
     );
 
     this.score += score;
@@ -2395,6 +2499,34 @@ export class World {
 
     this.maybeArmBombardier();
     this.maybeArmBossSlayer();
+    if (
+      sourceBallId > 0 &&
+      this.explosionDepth === 0 &&
+      this.linkDepth === 0 &&
+      this.modifiersValue.giantBallCrushDamage > 0
+    ) {
+      for (const [row, col] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ] as const) {
+        const neighbour = this.blocks.find(
+          (candidate) =>
+            candidate.row === block.row + row && candidate.col === block.col + col,
+        );
+        if (neighbour) {
+          this.applyDamage(
+            neighbour,
+            this.modifiersValue.giantBallCrushDamage,
+            -1,
+            false,
+            false,
+            'tool',
+          );
+        }
+      }
+    }
 
     const behavior = type.behavior;
     if (behavior === 'multiplier') {
@@ -2481,14 +2613,14 @@ export class World {
     }
   }
 
-  /** Bombardier: a charged 3x3 blast (2 center, 1 around). */
+  /** Bombardier: a charged 3x3 blast (ring/center from modifiers). */
   private detonateBombardier(block: Block, sourceBallId: number): void {
     this.explode(
       block,
-      GAME_CONFIG.perks.bombardierRingDamage,
+      this.modifiersValue.bombardierRingDamage,
       1,
       sourceBallId,
-      GAME_CONFIG.perks.bombardierCenterDamage,
+      this.modifiersValue.bombardierCenterDamage,
     );
   }
 
@@ -2502,23 +2634,34 @@ export class World {
     this.bombardierChargeArmed = true;
   }
 
-  /** Boss Slayer: every `bossSlayerEvery` kills arms the next boss hit. */
+  /** Boss Slayer: every `bossSlayerEvery` kills arms up to two boss hits. */
   private maybeArmBossSlayer(): void {
     const every = this.modifiersValue.bossSlayerEvery;
-    if (every === null || this.bossSlayerChargeArmed) return;
+    if (every === null) return;
+    if (this.bossSlayerCharges >= GAME_CONFIG.perks.bossSlayerMaxCharges) return;
     this.bossSlayerKillProgress += 1;
     if (this.bossSlayerKillProgress < every) return;
     this.bossSlayerKillProgress = 0;
-    this.bossSlayerChargeArmed = true;
+    this.bossSlayerCharges += 1;
   }
 
-  /** Explosive Core: every `explosiveEvery` kills, blast the 1-cell ring. */
+  /** Explosive Core: every `explosiveEvery` kills, small or wide blast. */
   private maybeExplodePerk(block: Block, sourceBallId: number): void {
     const every = this.modifiersValue.explosiveEvery;
     if (every === null) return;
     this.explosiveCoreProgress += 1;
     if (this.explosiveCoreProgress < every) return;
     this.explosiveCoreProgress = 0;
+    if (this.modifiersValue.explosiveCoreWide) {
+      this.explode(
+        block,
+        GAME_CONFIG.perks.explosiveCoreWideRingDamage,
+        1,
+        sourceBallId,
+        GAME_CONFIG.perks.explosiveCoreWideCenterDamage,
+      );
+      return;
+    }
     this.explode(block, 1, 1, sourceBallId);
   }
 
@@ -2654,11 +2797,14 @@ export class World {
   }
 
   private handleBossBallHit(ball: Ball, boss: Boss): void {
-    let damage =
-      this.ballHitDamage(this.comboCount) + this.modifiersValue.bossDamageBonus;
-    if (this.bossSlayerChargeArmed) {
-      damage += GAME_CONFIG.perks.bossSlayerDamage;
-      this.bossSlayerChargeArmed = false;
+    let damage = this.ballHitDamage(ball) + this.modifiersValue.bossDamageBonus;
+    if (this.bossSlayerCharges > 0) {
+      damage += this.modifiersValue.bossSlayerDamage;
+      this.bossSlayerCharges -= 1;
+    }
+    if (ball.damageBonusHits > 0) {
+      ball.damageBonusHits -= 1;
+      if (ball.damageBonusHits <= 0) ball.damageBonus = 0;
     }
     if (this.modifiersValue.critChance > 0 && this.rng() < this.modifiersValue.critChance) {
       damage = Math.max(1, Math.round(damage * this.modifiersValue.critMultiplier));
@@ -2695,6 +2841,42 @@ export class World {
   // -------------------------------------------------------------------------
   // Anti-stall
   // -------------------------------------------------------------------------
+
+  /** Foresight Marked Path: marks the first block along each live ball. */
+  private updateMarkedPath(dtMs: number): void {
+    const bonus = this.modifiersValue.foresightMarkBonus;
+    for (const block of this.blocks) {
+      if (block.markedMs !== undefined && block.markedMs > 0) {
+        block.markedMs = Math.max(0, block.markedMs - dtMs);
+      }
+    }
+    if (bonus <= 0) return;
+
+    const lookAheadMs = GAME_CONFIG.perks.foresightLookAheadMs;
+    for (const ball of this.balls) {
+      if (ball.stuck) continue;
+      const speed = Math.hypot(ball.vx, ball.vy);
+      if (speed < 1) continue;
+      const dx = ball.vx / speed;
+      const dy = ball.vy / speed;
+      const distance = (speed * lookAheadMs) / 1000;
+      for (let step = 6; step <= distance; step += 6) {
+        const x = ball.x + dx * step;
+        const y = ball.y + dy * step;
+        const target = this.blocks.find(
+          (block) =>
+            x >= block.left &&
+            x <= block.left + block.width &&
+            y >= block.top &&
+            y <= block.top + block.height,
+        );
+        if (target) {
+          target.markedMs = 150;
+          break;
+        }
+      }
+    }
+  }
 
   private updateAntiStall(ball: Ball, dtMs: number): void {
     const speed = Math.hypot(ball.vx, ball.vy);
@@ -2838,7 +3020,18 @@ export class World {
       projectileId: projectile.id,
       blockId: block.id,
     });
-    this.applyDamage(block, 1, -projectile.id, true, true);
+    const destroyed = this.applyDamage(block, 1, -projectile.id, true, true);
+    const interval = this.modifiersValue.turretInterval;
+    if (
+      destroyed &&
+      interval !== null &&
+      this.modifiersValue.turretFocusRefund > 0
+    ) {
+      this.turretTimerMs = Math.max(
+        0,
+        this.turretTimerMs - interval * this.modifiersValue.turretFocusRefund,
+      );
+    }
   }
 
   private spawnSafetyBall(): Ball {
@@ -2853,6 +3046,9 @@ export class World {
       stuck: false,
       sticky: false,
       stickyHoldRemainingMs: 0,
+      stickyHeldMs: 0,
+      damageBonus: this.modifiersValue.safetyNetBounceBonus,
+      damageBonusHits: this.modifiersValue.safetyNetBounceHits,
       spawnGraceMs: BALL_SPAWN_GRACE_MS,
       sinceInteractionMs: 0,
       horizontalMs: 0,

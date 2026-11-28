@@ -1,6 +1,7 @@
+import { validatePerkCatalog } from '../src/content/perkValidation';
 import { formatContentReport, validateContent } from '../src/content/phases';
 
-const issues = validateContent();
+const issues = [...validateContent(), ...validatePerkCatalog()];
 
 console.log(formatContentReport());
 

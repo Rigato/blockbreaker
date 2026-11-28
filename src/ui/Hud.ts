@@ -63,6 +63,7 @@ export class Hud {
   private readonly bossName: HTMLElement;
   private readonly bossHp: HTMLElement;
   private readonly bossPhase: HTMLElement;
+  private readonly bossSlayerChip: HTMLElement;
   private readonly bossTrack: HTMLElement;
   private readonly bossFill: HTMLElement;
   private readonly bossPips: HTMLElement;
@@ -252,12 +253,17 @@ export class Hud {
     this.bossPhase = bossPhase;
     bossPhase.className = 'hud__boss-phase';
 
+    const bossSlayerChip = document.createElement('span');
+    this.bossSlayerChip = bossSlayerChip;
+    bossSlayerChip.className = 'hud__boss-slayer';
+    bossSlayerChip.hidden = true;
+
     const bossPips = document.createElement('span');
     this.bossPips = bossPips;
     bossPips.className = 'hud__boss-pips';
     bossPips.setAttribute('aria-hidden', 'true');
 
-    bossFoot.append(bossPhase, bossPips);
+    bossFoot.append(bossPhase, bossSlayerChip, bossPips);
     bossBar.append(bossHead, bossTrack, bossFoot);
 
     const chips = document.createElement('div');
@@ -567,7 +573,7 @@ export class Hud {
     this.xpTrack.setAttribute('aria-valuetext', `${en.hudLevel} ${snapshot.level}, ${snapshot.xp}/${snapshot.xpToNext} ${en.hudXp}`);
 
     this.updatePerks(snapshot.perks);
-    this.updateBoss(snapshot.boss ?? null);
+    this.updateBoss(snapshot.boss ?? null, snapshot.bossSlayer ?? null);
     this.updateSparks(snapshot.runSparks ?? 0);
     this.updateRule(snapshot.rule ?? null, snapshot.extraRule ?? null);
     this.updateMultiplier(snapshot.multiplier ?? null);
@@ -660,7 +666,9 @@ export class Hud {
   }
 
   private updatePerks(perks: readonly PerkState[]): void {
-    const signature = perks.map((perk) => `${perk.id}:${perk.level}`).join('|');
+    const signature = perks
+      .map((perk) => `${perk.id}:${perk.level}:${perk.modName ?? ''}`)
+      .join('|');
     const hasPerks = perks.length > 0;
 
     this.perksButton.hidden = !hasPerks;
@@ -679,7 +687,9 @@ export class Hud {
 
         const name = document.createElement('span');
         name.className = 'hud__perk-name';
-        name.textContent = perk.name;
+        name.textContent = perk.modName
+          ? `${perk.name} · ${perk.modName}`
+          : perk.name;
 
         const level = document.createElement('span');
         level.className = 'hud__perk-level';
@@ -691,11 +701,27 @@ export class Hud {
     );
   }
 
-  private updateBoss(boss: HudSnapshot['boss'] | null): void {
+  private updateBoss(
+    boss: HudSnapshot['boss'] | null,
+    bossSlayer: HudSnapshot['bossSlayer'] | null,
+  ): void {
     if (!boss) {
       this.bossBar.hidden = true;
       this.bossSignature = '';
       return;
+    }
+
+    this.bossSlayerChip.hidden = !bossSlayer;
+    if (bossSlayer) {
+      const charges = bossSlayer.armed ? 1 : 0;
+      this.bossSlayerChip.textContent = charges > 0
+        ? `${en.hudBossSlayer} +${bossSlayer.damage}`
+        : `${en.hudBossSlayer} ${bossSlayer.progress}/${bossSlayer.every}`;
+      this.bossSlayerChip.dataset.armed = String(bossSlayer.armed);
+      this.bossSlayerChip.setAttribute(
+        'aria-label',
+        `${en.hudBossSlayer} ${bossSlayer.progress}/${bossSlayer.every}, +${bossSlayer.damage}`,
+      );
     }
 
     this.bossBar.hidden = false;
@@ -960,7 +986,7 @@ export class Hud {
       return;
     }
 
-    const text = `${en.hudCombo} ×${Math.max(1, combo.multiplier).toFixed(2)}`;
+    const text = `${en.hudCombo} ×${Math.max(1, Math.floor(combo.count))}`;
     this.comboChip.hidden = false;
     this.comboChip.textContent = text;
     this.comboChip.setAttribute('aria-label', text);

@@ -1,5 +1,6 @@
 import type {
   AdState,
+  EvolutionOffer,
   HudSnapshot,
   InterstitialResult,
   MetaState,
@@ -34,7 +35,11 @@ export interface GameEventMap {
   'save:reset': { keys: readonly string[] };
   'hud:changed': HudSnapshot;
   'tuning:changed': SimTuning;
-  'levelup:offered': { offers: readonly PerkOffer[]; level: number };
+  'levelup:offered': {
+    offers: readonly PerkOffer[];
+    evolutions: readonly EvolutionOffer[];
+    level: number;
+  };
   'levelup:closed': { level: number };
   'sparks:earned': { amount: number; reason: SparksReason; total: number };
   'meta:changed': MetaState;

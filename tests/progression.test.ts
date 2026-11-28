@@ -10,16 +10,6 @@ function progressed(seed = 7): RunState {
   return run;
 }
 
-/** Grants every catalog perk except the skipped ids, clamping at max level. */
-function maxOutCatalog(run: RunState, skip: readonly string[] = []): void {
-  for (const perk of PERK_CATALOG) {
-    if (skip.includes(perk.id)) continue;
-    for (let level = 0; level < perk.maxLevel; level += 1) {
-      run.grantPerk(perk.id);
-    }
-  }
-}
-
 describe('G4 XP curve', () => {
   it('uses 8/20/26 XP thresholds and starts at level 1', () => {
     const run = progressed();
@@ -221,11 +211,13 @@ describe('M2 derived modifiers', () => {
     expect(modifiers.laserTargetBonus).toBe(0);
     expect(modifiers.laserWidthMultiplier).toBe(1);
     expect(modifiers.laserCooldownMultiplier).toBe(1);
-    expect(modifiers.momentumDamageStep).toBe(0);
-    expect(modifiers.momentumDamageCap).toBe(0);
-    expect(modifiers.momentumXpStep).toBe(0);
-    expect(modifiers.momentumXpCap).toBe(0);
     expect(modifiers.reviveCharges).toBe(0);
+    expect(modifiers.reviveBalls).toBe(1);
+    expect(modifiers.safetyNetBounceBonus).toBe(0);
+    expect(modifiers.multiballRelayMs).toBeNull();
+    expect(modifiers.turretFocus).toBe(false);
+    expect(modifiers.critShatterDamage).toBe(0);
+    expect(modifiers.giantBallCrushDamage).toBe(0);
     expect(modifiers.bombardierEvery).toBeNull();
     expect(modifiers.bossSlayerEvery).toBeNull();
     expect(modifiers.hotStreakHits).toBe(0);
@@ -235,7 +227,7 @@ describe('M2 derived modifiers', () => {
     expect(modifiers.ballSpeedMultiplier).toBe(1);
     expect(modifiers.scoreMultiplier).toBe(1);
 
-    expect(BASE_RUN_MODIFIERS).toEqual({
+    expect(BASE_RUN_MODIFIERS).toMatchObject({
       paddleWidthMultiplier: 1,
       ballRadiusMultiplier: 1,
       lastBlockMagnetTurnRate: 0,
@@ -255,11 +247,8 @@ describe('M2 derived modifiers', () => {
       laserTargetBonus: 0,
       laserWidthMultiplier: 1,
       laserCooldownMultiplier: 1,
-      momentumDamageStep: 0,
-      momentumDamageCap: 0,
-      momentumXpStep: 0,
-      momentumXpCap: 0,
       reviveCharges: 0,
+      reviveBalls: 1,
       bombardierEvery: null,
       bossSlayerEvery: null,
       hotStreakHits: 0,
@@ -308,27 +297,28 @@ describe('v0.2.0 derived modifiers', () => {
     expect(run.modifiers.critMultiplier).toBe(GAME_CONFIG.perks.critMultiplier);
   });
 
-  it('adds laser targets and beam width with Laser Focus', () => {
+  it('adds laser targets and beam width with the Laser Focus mod', () => {
     const run = progressed();
+    expect(run.modifiers.laserTargetBonus).toBe(0);
     run.grantPerk('prism_laser');
-    run.grantPerk('laser_focus');
-    run.grantPerk('laser_focus');
-    expect(run.modifiers.laserTargetBonus).toBe(2);
-    expect(run.modifiers.laserWidthMultiplier).toBeCloseTo(1.24);
+    expect(run.modifiers.laserTargetBonus).toBe(0);
+    run.grantMod('laser_focus');
+    expect(run.modifiers.laserTargetBonus).toBe(1);
+    expect(run.modifiers.laserWidthMultiplier).toBeCloseTo(1.1);
+    run.grantPerk('prism_laser');
+    run.grantPerk('prism_laser');
+    expect(run.modifiers.laserTargetBonus).toBe(3);
+    expect(run.modifiers.laserWidthMultiplier).toBeCloseTo(1.3);
   });
 
-  it('reduces the laser cooldown with Overcharge and floors the multiplier', () => {
+  it('reduces the laser cooldown with the Overcharge mod', () => {
     const run = progressed();
     run.grantPerk('prism_laser');
-    run.grantPerk('overcharge');
-    run.grantPerk('overcharge');
-    run.grantPerk('overcharge');
-    expect(run.modifiers.laserCooldownMultiplier).toBeCloseTo(0.64);
-    expect(run.modifiers.laserCooldown).toBeCloseTo(5120);
-
     run.grantPerk('prism_laser');
     run.grantPerk('prism_laser');
-    expect(run.modifiers.laserCooldownMultiplier).toBeCloseTo(0.64);
+    run.grantMod('overcharge');
+    expect(run.modifiers.laserCooldownMultiplier).toBeCloseTo(0.7);
+    expect(run.modifiers.laserCooldown).toBeCloseTo(5600);
   });
 
   it('keeps the laser cooldown null without Prism Laser', () => {
@@ -337,31 +327,15 @@ describe('v0.2.0 derived modifiers', () => {
     expect(run.modifiers.laserCooldown).toBeNull();
   });
 
-  it('derives Momentum damage and XP steps and caps by level', () => {
+  it('keeps mods inactive until they are chosen and locks the base', () => {
     const run = progressed();
-    expect(run.modifiers.momentumDamageStep).toBe(0);
-    expect(run.modifiers.momentumDamageCap).toBe(0);
-    expect(run.modifiers.momentumXpStep).toBe(0);
-    expect(run.modifiers.momentumXpCap).toBe(0);
-
-    run.grantPerk('momentum');
-    expect(run.modifiers.momentumDamageStep).toBeCloseTo(0.01);
-    expect(run.modifiers.momentumDamageCap).toBeCloseTo(0.05);
-    expect(run.modifiers.momentumXpStep).toBeCloseTo(0.02);
-    expect(run.modifiers.momentumXpCap).toBeCloseTo(0.1);
-
-    run.grantPerk('momentum');
-    expect(run.modifiers.momentumDamageCap).toBeCloseTo(0.1);
-    expect(run.modifiers.momentumXpCap).toBeCloseTo(0.2);
-
-    run.grantPerk('momentum');
-    expect(run.modifiers.momentumDamageCap).toBeCloseTo(0.15);
-    expect(run.modifiers.momentumXpCap).toBeCloseTo(0.3);
-
-    const maxed = run.grantPerk('momentum');
-    expect(maxed.perk.level).toBe(3);
-    expect(run.modifiers.momentumDamageCap).toBeCloseTo(0.15);
-    expect(run.modifiers.momentumXpCap).toBeCloseTo(0.3);
+    run.grantPerk('prism_laser');
+    expect(run.modifiers.laserTargetBonus).toBe(0);
+    run.grantMod('laser_focus');
+    expect(run.modifiers.laserTargetBonus).toBe(1);
+    run.grantMod('overcharge');
+    expect(run.modifiers.laserTargetBonus).toBe(0);
+    expect(run.modifiers.laserCooldownMultiplier).toBeCloseTo(0.9);
   });
 
   it('grants a revive charge and no ball from Second Chance', () => {
@@ -371,7 +345,7 @@ describe('v0.2.0 derived modifiers', () => {
     expect(run.modifiers.reviveCharges).toBe(1);
   });
 
-  it('arms Bombardier and Boss Slayer at their unique levels', () => {
+  it('arms Bombardier and turns Boss Slayer into a Power Ball mod', () => {
     const run = progressed();
     expect(run.modifiers.bombardierEvery).toBeNull();
     expect(run.modifiers.bossSlayerEvery).toBeNull();
@@ -380,9 +354,13 @@ describe('v0.2.0 derived modifiers', () => {
     expect(run.modifiers.bombardierEvery).toBe(12);
     expect(run.grantPerk('bombardier').perk.level).toBe(1);
 
-    run.grantPerk('boss_slayer');
+    run.grantPerk('power_ball');
+    run.grantMod('boss_slayer');
     expect(run.modifiers.bossSlayerEvery).toBe(10);
-    expect(run.grantPerk('boss_slayer').perk.level).toBe(1);
+    expect(run.modifiers.bossSlayerDamage).toBe(3);
+    run.grantPerk('power_ball');
+    run.grantPerk('power_ball');
+    expect(run.modifiers.bossSlayerDamage).toBe(5);
   });
 
   it('scales Hot Streak damage without changing ball speed or score', () => {
@@ -404,7 +382,7 @@ describe('v0.2.0 derived modifiers', () => {
     expect(run.grantPerk('hot_streak').perk.level).toBe(2);
   });
 
-  it('derives the Tier 4 perk modifiers', () => {
+  it('derives the Tier 4 perk modifiers and the Conductor mod', () => {
     const run = progressed();
     expect(run.modifiers.overkillMaxSplash).toBe(0);
     expect(run.modifiers.shieldBashEvery).toBeNull();
@@ -414,30 +392,37 @@ describe('v0.2.0 derived modifiers', () => {
 
     run.grantPerk('overkill');
     run.grantPerk('shield_bash');
-    run.grantPerk('conductor');
     expect(run.modifiers.overkillMaxSplash).toBe(2);
     expect(run.modifiers.shieldBashEvery).toBe(8);
     expect(run.modifiers.shieldBashDamage).toBe(1);
     expect(run.modifiers.shieldBashRows).toBe(2);
+
+    run.grantPerk('prism_laser');
+    run.grantMod('conductor');
     expect(run.modifiers.conductorChainFactor).toBeCloseTo(0.5);
+    run.grantPerk('prism_laser');
+    run.grantPerk('prism_laser');
+    expect(run.modifiers.conductorChainFactor).toBeCloseTo(0.7);
   });
 
-  it('hides Prism Laser dependants until Prism Laser is acquired', () => {
-    const run = progressed();
-    maxOutCatalog(run, ['prism_laser', 'laser_focus', 'overcharge']);
+  it('only offers unlocked evolutions and locks the chosen base', () => {
+    const run = new RunState();
+    run.startRun(7, undefined, {
+      unlockedModIds: ['laser_focus', 'overcharge'],
+    });
+    run.grantPerk('prism_laser');
     run.addXp(8);
-    const before = run.takeOffers().map((offer) => offer.id);
-    expect(before).toContain('prism_laser');
-    expect(before).not.toContain('laser_focus');
-    expect(before).not.toContain('overcharge');
+    expect(run.takeEvolutionOffers().map((offer) => offer.id).sort()).toEqual([
+      'laser_focus',
+      'overcharge',
+    ]);
 
-    const afterRun = progressed();
-    afterRun.grantPerk('prism_laser');
-    maxOutCatalog(afterRun, ['laser_focus', 'overcharge']);
-    afterRun.addXp(8);
-    const after = afterRun.takeOffers().map((offer) => offer.id);
-    expect(after).toContain('laser_focus');
-    expect(after).toContain('overcharge');
+    run.chooseEvolution('laser_focus');
+    expect(run.pendingLevelUps).toBe(0);
+    expect(run.modifiers.laserTargetBonus).toBe(1);
+
+    run.addXp(20);
+    expect(run.takeEvolutionOffers()).toEqual([]);
   });
 });
 
@@ -469,10 +454,10 @@ describe('M2 run lifecycle', () => {
     expect(run.perks).toEqual([]);
   });
 
-  it('returns the twenty-two catalog perks without the fallback', () => {
+  it('returns the seventeen catalog perks without the fallback', () => {
     const run = progressed();
     const catalog = run.getCatalog();
-    expect(catalog).toHaveLength(22);
+    expect(catalog).toHaveLength(17);
     expect(catalog.map((perk) => perk.id)).not.toContain('xp_fallback');
     expect(catalog.map((perk) => perk.id)).toEqual([
       'multiball',
@@ -487,16 +472,11 @@ describe('M2 run lifecycle', () => {
       'foresight',
       'explosive_core',
       'critical_strike',
-      'laser_focus',
-      'overcharge',
-      'momentum',
       'second_chance',
       'bombardier',
-      'boss_slayer',
       'hot_streak',
       'overkill',
       'shield_bash',
-      'conductor',
     ]);
   });
 });

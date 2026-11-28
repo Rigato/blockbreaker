@@ -7,9 +7,10 @@ import {
   waitForMenu,
 } from './helpers';
 
-const SECOND_CHANCE = '.workshop__card[data-perk-id="second_chance"]';
-const EXPLOSIVE_CORE = '.workshop__card[data-perk-id="explosive_core"]';
-const CONDUCTOR = '.workshop__card[data-perk-id="conductor"]';
+const SECOND_CHANCE = '.workshop__node[data-node-id="second_chance"]';
+const CONDUCTOR = '.workshop__node[data-node-id="conductor"]';
+const LASER_FOCUS = '.workshop__node[data-node-id="laser_focus"]';
+const BOMBARDIER_FUSE = '.workshop__node[data-node-id="bombardier_fuse"]';
 
 async function addSparks(page: Page, amount: number): Promise<void> {
   await page.evaluate((value) => {
@@ -25,6 +26,12 @@ async function openWorkshop(page: Page): Promise<void> {
   await collapseDebugPanel(page);
   await page.locator('#workshop-button').click();
   await expect(page.locator('.workshop:not([hidden])')).toBeVisible();
+}
+
+async function selectNode(page: Page, selector: string): Promise<void> {
+  const node = page.locator(selector);
+  await node.scrollIntoViewIfNeeded();
+  await node.click();
 }
 
 async function expectNoDocumentScroll(page: Page): Promise<void> {
@@ -50,7 +57,7 @@ async function expectInsideViewport(page: Page, selector: string): Promise<void>
 }
 
 test.describe('workshop', () => {
-  test('fresh save: menu strip shows 0 Sparks and locked cards need more', async ({ page }) => {
+  test('fresh save: menu strip shows 0 Sparks and locked nodes need more', async ({ page }) => {
     const monitor = monitorPage(page);
     await page.goto('/?debug=1&resetSave=1');
     await waitForMenu(page);
@@ -58,14 +65,14 @@ test.describe('workshop', () => {
     const strip = page.locator('#workshop-button');
     await expect(strip).toBeVisible();
     await expect(strip).toContainText('Workshop');
-    await expect(strip).toContainText('Unlock perks');
+    await expect(strip).toContainText('Unlock perks and mods');
     await expect(strip).toContainText('0 Sparks');
     await expect(strip.locator('.menu__workshop-ready')).toBeHidden();
-    await expect(strip.locator('.menu__workshop-count')).toContainText('10 / 22');
-    await expect(strip.locator('.menu__workshop-left')).toHaveText('12 left');
+    await expect(strip.locator('.menu__workshop-count')).toContainText('10 / 36');
+    await expect(strip.locator('.menu__workshop-left')).toHaveText('26 left');
     await expect(strip).toHaveAttribute(
       'aria-label',
-      'Workshop, 10 of 22 perks unlocked, 0 Sparks',
+      'Workshop, 10 of 36 nodes unlocked, 0 Sparks',
     );
     const initialProgress = await strip
       .locator('.menu__workshop-progress-fill')
@@ -75,29 +82,27 @@ test.describe('workshop', () => {
     await openWorkshop(page);
     const workshop = page.locator('.workshop:not([hidden])');
     await expect(page.locator('#workshop-sparks')).toHaveText('0 Sparks');
-    await expect(workshop.locator('.workshop__tier-title')).toHaveText([
+    await expect(workshop.locator('.workshop__band-title')).toHaveText([
+      'Starters',
       'Tier 1',
       'Tier 2',
       'Tier 3',
       'Tier 4',
     ]);
-    await expect(workshop.locator('.workshop__card')).toHaveCount(12);
+    await expect(workshop.locator('.workshop__node')).toHaveCount(36);
 
-    const card = workshop.locator(SECOND_CHANCE);
-    await expect(card).toHaveAttribute('data-state', 'locked');
-    await expect(card).toContainText('Need 12 more Sparks');
-    await expect(card.locator('.workshop__buy')).toBeEnabled();
-
-    await card.locator('.workshop__buy').click();
-    await expect(page.locator('#workshop-status')).toHaveText('Not enough Sparks.');
+    await selectNode(page, SECOND_CHANCE);
+    const detail = page.locator('.workshop__detail');
+    await expect(detail).toContainText('Second Chance');
+    await expect(detail).toContainText('Need 12 more Sparks');
+    await expect(detail.locator('.workshop__buy')).toBeDisabled();
     await expect(page.locator('#workshop-sparks')).toHaveText('0 Sparks');
-    await expect(card).toHaveAttribute('data-state', 'locked');
 
     // Debug Sparks emit meta:changed, so the open dialog refreshes in place.
     await addSparks(page, 20);
     await expect(page.locator('#workshop-sparks')).toHaveText('20 Sparks');
-    await expect(card).toHaveAttribute('data-state', 'affordable');
-    await expect(card).not.toContainText('Need 12 more Sparks');
+    await selectNode(page, SECOND_CHANCE);
+    await expect(page.locator('.workshop__detail .workshop__buy')).toBeEnabled();
 
     await page.keyboard.press('Escape');
     await expect(page.locator('.workshop')).toBeHidden();
@@ -107,66 +112,63 @@ test.describe('workshop', () => {
     expect(monitor.consoleErrors).toEqual([]);
   });
 
-  test('buy, menu badge and persistence across reloads', async ({ page }) => {
+  test('buy a perk, then a mod, and keep both across reloads', async ({ page }) => {
     await page.goto('/?debug=1&resetSave=1');
     await waitForMenu(page);
 
     const strip = page.locator('#workshop-button');
-    await addSparks(page, 20);
-    await expect(strip).toContainText('20 Sparks');
+    await addSparks(page, 200);
+    await expect(strip).toContainText('200 Sparks');
     await expect(strip.locator('.menu__workshop-ready')).toBeVisible();
-    await expect(strip.locator('.menu__workshop-count')).toContainText('10 / 22');
+    await expect(strip.locator('.menu__workshop-count')).toContainText('10 / 36');
     const progressBefore = await strip
       .locator('.menu__workshop-progress-fill')
       .evaluate((element) => element.getBoundingClientRect().width);
 
     await openWorkshop(page);
-    const card = page.locator(SECOND_CHANCE);
-    await expect(card).toHaveAttribute('data-state', 'affordable');
-    await expect(page.locator('#workshop-sparks')).toHaveText('20 Sparks');
-
-    await card.locator('.workshop__buy').click();
-    await expect(page.locator('#workshop-sparks')).toHaveText('8 Sparks');
+    await selectNode(page, SECOND_CHANCE);
+    await expect(page.locator('.workshop__detail .workshop__buy')).toBeEnabled();
+    await page.locator('.workshop__detail .workshop__buy').click();
+    await expect(page.locator('#workshop-sparks')).toHaveText('188 Sparks');
     await expect(page.locator('#workshop-status')).toHaveText('Second Chance unlocked.');
-    await expect(card).toHaveAttribute('data-state', 'owned');
-    await expect(card).toContainText('Owned');
-    await expect(card.locator('.workshop__buy')).toBeDisabled();
+    await expect(page.locator(SECOND_CHANCE)).toHaveAttribute('data-state', 'owned');
+
+    // The mod becomes buyable only after its parent perk is owned.
+    await selectNode(page, BOMBARDIER_FUSE);
+    await expect(page.locator('.workshop__detail')).toContainText('Requires Bombardier');
+    await expect(page.locator('.workshop__detail .workshop__buy')).toBeDisabled();
+
+    await selectNode(page, LASER_FOCUS);
+    await expect(page.locator('.workshop__detail .workshop__buy')).toBeEnabled();
+    await page.locator('.workshop__detail .workshop__buy').click();
+    await expect(page.locator('#workshop-sparks')).toHaveText('152 Sparks');
+    await expect(page.locator('#workshop-status')).toHaveText('Laser Focus unlocked.');
+    await expect(page.locator(LASER_FOCUS)).toHaveAttribute('data-state', 'owned');
 
     await page.locator('#workshop-close').click();
     await expect(page.locator('.workshop')).toBeHidden();
-    await expect(strip).toContainText('8 Sparks');
-    await expect(strip.locator('.menu__workshop-ready')).toBeHidden();
-    await expect(strip.locator('.menu__workshop-count')).toContainText('11 / 22');
-    await expect(strip.locator('.menu__workshop-left')).toHaveText('11 left');
+    await expect(strip).toContainText('152 Sparks');
+    await expect(strip.locator('.menu__workshop-count')).toContainText('12 / 36');
+    await expect(strip.locator('.menu__workshop-left')).toHaveText('24 left');
     const progressAfter = await strip
       .locator('.menu__workshop-progress-fill')
       .evaluate((element) => element.getBoundingClientRect().width);
     expect(progressAfter).toBeGreaterThan(progressBefore);
 
-    // Sparks and the unlock are already on disk before the reload.
+    // Sparks and both unlocks are already on disk before the reload.
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('bb.save') ?? ''))
-      .toContain('"second_chance"');
+      .toContain('"laser_focus"');
 
     await page.goto('/?debug=1');
     await waitForMenu(page);
-    await expect(strip).toContainText('8 Sparks');
-    await expect(strip.locator('.menu__workshop-count')).toContainText('11 / 22');
-    await expect(strip.locator('.menu__workshop-left')).toHaveText('11 left');
+    await expect(strip).toContainText('152 Sparks');
+    await expect(strip.locator('.menu__workshop-count')).toContainText('12 / 36');
 
     await openWorkshop(page);
-    await expect(page.locator('#workshop-sparks')).toHaveText('8 Sparks');
-    const persisted = page.locator(SECOND_CHANCE);
-    await expect(persisted).toHaveAttribute('data-state', 'owned');
-    await expect(persisted.locator('.workshop__buy')).toBeDisabled();
-
-    // 8 Sparks cannot afford Explosive Core (15).
-    const expensive = page.locator(EXPLOSIVE_CORE);
-    await expect(expensive).toHaveAttribute('data-state', 'locked');
-    await expect(expensive).toContainText('Need 7 more Sparks');
-    await expensive.locator('.workshop__buy').click();
-    await expect(page.locator('#workshop-status')).toHaveText('Not enough Sparks.');
-    await expect(page.locator('#workshop-sparks')).toHaveText('8 Sparks');
+    await expect(page.locator('#workshop-sparks')).toHaveText('152 Sparks');
+    await expect(page.locator(SECOND_CHANCE)).toHaveAttribute('data-state', 'owned');
+    await expect(page.locator(LASER_FOCUS)).toHaveAttribute('data-state', 'owned');
   });
 
   test('results show Sparks earned and the new total', async ({ page }) => {
@@ -314,6 +316,11 @@ test.describe('workshop layout', () => {
       const list = page.locator('.workshop__list');
       const overflowY = await list.evaluate((element) => getComputedStyle(element).overflowY);
       expect(overflowY).toBe('auto');
+
+      await page.locator('.workshop__toggle[data-mode="list"]').click();
+      await expect(list).toHaveAttribute('data-mode', 'list');
+      await page.locator('.workshop__toggle[data-mode="tree"]').click();
+      await expect(list).toHaveAttribute('data-mode', 'tree');
 
       const lastCard = page.locator(CONDUCTOR);
       await lastCard.scrollIntoViewIfNeeded();
