@@ -1,12 +1,11 @@
 # Portal metadata — Bricklike
 
 Metadata em inglês para revisão e submissão manual. Estado em 2026-11-28:
-a **0.8.0** está publicada no **itch.io** e na **Playgama** (catálogo, fora do
+a **0.8.1** está publicada no **itch.io** e na **Playgama** (catálogo, fora do
 sandbox); o **Y8** recebeu a 0.8.0 e está em análise; a **CrazyGames** recusou
-a 0.8.0 clean e precisa de feedback específico antes de um novo envio. A
-**0.8.1** é um patch local de ads (rewarded revive e cooldown) que ainda precisa
-de upload nos portais. O build é **bridge × clean**: bridge para
-Playgama/Y8/Lagged/itch.io, clean para CrazyGames Basic/Kongregate.
+a 0.8.0 clean e precisa de feedback específico antes de um novo envio. O build é
+**bridge × clean**: bridge para Playgama/Y8/Lagged/itch.io, clean para
+CrazyGames Basic/Kongregate.
 
 ## Identidade
 
@@ -102,8 +101,7 @@ _(≈190 words.)_
 
 **Project kind:** HTML5
 
-**Current build:** `0.8.0` published on 2026-11-27; `0.8.1` local patch (ads)
-pending upload.
+**Current build:** `0.8.1` published on 2026-11-28.
 
 **Release status:** Released
 
@@ -122,7 +120,7 @@ pending upload.
 **Made with:** Phaser
 
 **Notes for the submitter:**
-- The **0.8.0 bridge** ZIP is live; re-upload only when the build or metadata
+- The **0.8.1 bridge** ZIP is live; re-upload only when the build or metadata
   changes.
 - Keep the description and controls in sync with the text above.
 - Do not promise ads, achievements, leaderboards or cloud saves.
@@ -132,8 +130,8 @@ pending upload.
 
 **Title:** Bricklike
 
-**Status:** `0.8.0` submitted; awaiting review. `0.8.1` local if the portal asks
-for an update.
+**Status:** `0.8.0` submitted; awaiting review. `0.8.1` available if the portal
+asks for an update.
 
 **Short description:** Use the short description above.
 
@@ -169,7 +167,7 @@ for an update.
 
 **Title:** Bricklike
 
-**Status:** Account access blocked; the 0.8.0 has not been submitted.
+**Status:** Account access blocked; the 0.8.1 has not been submitted.
 
 **Short description:** Use the short description above.
 
@@ -192,8 +190,7 @@ for an update.
 
 **Title:** Bricklike
 
-**Status:** `0.8.0` published in the public catalog (out of sandbox); `0.8.1`
-local patch pending upload.
+**Status:** `0.8.1` published in the public catalog (out of sandbox).
 
 **Short description:** Use the short description above.
 
@@ -221,7 +218,7 @@ local patch pending upload.
   offered once per run and only pays out on the `rewarded` state. Second Chance
   and the rewarded revive may coexist by design (two revives per run, one each).
 - Storage and audio lifecycle go through the Bridge; no analytics are enabled.
-- The **0.8.0** bridge is live in the public catalog. Keep the same save keys
+- The **0.8.1** bridge is live in the public catalog. Keep the same save keys
   and Bridge config on future updates; re-run the auto-certification for each
   new bridge build.
 - Monitor retention, session length, wave completion and ad limits with the
@@ -231,8 +228,8 @@ local patch pending upload.
 
 **Title:** Bricklike
 
-**Status:** `0.8.0` clean submitted and rejected. The rejection did not include
-a specific reason.
+**Status:** `0.8.0` clean submitted and rejected. The `0.8.1` clean has not been
+submitted. The rejection did not include a specific reason.
 
 **Short description:** Use the short description above.
 
@@ -301,9 +298,9 @@ a specific reason.
 - Do not promise ads on itch.io or GameFlare: those portals do not serve the
   in-game interstitials used on Playgama/CrazyGames.
 - Do not claim CrazyGames approved the game: the **0.8.0 clean was rejected**.
-  The **0.8.0** is live on itch.io and Playgama and in review on Y8; use the
-  **clean** ZIP for CrazyGames Basic/Kongregate and the **bridge** ZIP for the
-  other portals.
+  The **0.8.1** is live on itch.io and Playgama; Y8 has the 0.8.0 in review; use
+  the **clean** ZIP for CrazyGames Basic/Kongregate and the **bridge** ZIP for
+  the other portals.
 - Lead with the fantasy: fast runs, wild perk combos, three worlds and nine
   bosses. Keep the numbers factual: 19 levels, 71 waves, 17 brick types,
   10 stage elements and 22 perks.

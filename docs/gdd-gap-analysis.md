@@ -10,9 +10,10 @@ Release. O jogo foi **aceito e publicado no catálogo da Playgama**. A `0.7.1`
 reprovou na auto-certificação por SDK 2.4.1; a `0.7.2` atualizou o Playgama
 Bridge para **2.4.4**. A **v0.8.0** (2026-11-27) separa os builds **bridge ×
 clean**, adiciona `CleanAdapter`/browser storage com fallback e pacotes/ZIPs
-próprios. A `0.8.0` está publicada no **itch.io** e na **Playgama** (catálogo,
-fora do sandbox); o **Y8** está em análise e a **CrazyGames** recusou a clean.
-A **v0.8.1** (2026-11-28) corrige o rewarded revive e o cooldown de ads.
+próprios. A `0.8.1` está publicada no **itch.io** e na **Playgama** (catálogo,
+fora do sandbox); o **Y8** está em análise com a 0.8.0 e a **CrazyGames** recusou a clean.
+A **v0.8.1** (2026-11-28) corrige o rewarded revive e o cooldown de ads e está
+publicada no itch.io e na Playgama.
 
 ## Implementado
 
@@ -142,19 +143,19 @@ A **v0.8.1** (2026-11-28) corrige o rewarded revive e o cooldown de ads.
 | Playgama sandbox stats | amostra pequena (17/100 qualifying plays; 5:42; 1,70 ad/play); não concluir qualidade/retenção |
 | CrazyGames | 0.3.0, 0.4.0, 0.5.1 e `0.8.0` clean recusadas; a 0.8.0 não trouxe motivo específico; pedir feedback ao suporte |
 | Tag e GitHub Release | nenhuma criada; decisão humana pendente |
-| Submissão manual nos portais | `0.8.0` publicada no itch.io e na Playgama; Y8 em análise; CrazyGames recusada; GameFlare bloqueado |
+| Submissão manual nos portais | `0.8.1` publicada no itch.io e na Playgama; Y8 com a 0.8.0 em análise; CrazyGames recusada; GameFlare bloqueado |
 
 ## Leitura rápida
 
 O GDD v1.16 e o build local **estão alinhados**: 19 fases (tutorial + 3 mundos),
 71 ondas, 17 blocos, 10 elementos, 9 chefes, 22 perks, Endless, save v3,
-metaprogressão horizontal e dois targets de build. A `0.8.0` está publicada no
-itch.io/Playgama; a `0.8.1` local corrige o rewarded revive e o cooldown de ads.
-Tudo está coberto por **447 testes unitários** + 48 E2E.
+metaprogressão horizontal e dois targets de build. A `0.8.1` está publicada no
+itch.io e na Playgama; ela corrige o rewarded revive e o cooldown de ads. Tudo
+está coberto por **447 testes unitários** + 48 E2E.
 
 O que falta é majoritariamente **validação humana** das 69 ondas de campanha,
 dos 6 chefes novos, do balance de Spark e do feel de belt/rail/gust, além de
-**distribuição** (0.8.0 publicada no itch.io e na Playgama; Y8 em análise;
-CrazyGames recusou a clean) e **revisão de assets de loja**. A moldura desktop
+**distribuição** (0.8.1 publicada no itch.io e na Playgama; Y8 com a 0.8.0 em
+análise; CrazyGames recusou a clean) e **revisão de assets de loja**. A moldura desktop
 foi deliberadamente descartada; o risco de apresentação em iframe desktop
 continua registrado, mas não será resolvido por letterbox nesta linha.

@@ -1,7 +1,7 @@
 # Status de publicação — Bricklike
 
-Versão publicada: **`0.8.0`** no **itch.io** e na **Playgama** (catálogo, fora do sandbox)  
-Build local: **`0.8.1`** (patch de ads; não enviado aos portais; sem tag ou GitHub Release)
+Versão publicada: **`0.8.1`** no **itch.io** e na **Playgama** (catálogo, fora do sandbox)  
+Build: **`0.8.1`** (patch de ads publicado; sem tag ou GitHub Release)
 Y8: **`0.8.0`** enviada; **aguardando resposta** do portal
 CrazyGames: **`0.8.0` clean** enviada e **recusada**; sem motivo específico; pedir feedback antes de reenviar
 Atualizado em: 2026-11-28  
@@ -14,13 +14,14 @@ A `0.6.1` foi publicada manualmente no **itch.io** e no **sandbox da Playgama**
 em 2026-11-12; o responsável fez testes básicos e considerou tudo ok. Nenhuma
 tag ou GitHub Release foi criada.
 
-A **0.8.0** é a linha atual, com Mundos II/III, save v3, tutorial
-simplificado/assistido, Giant Ball maior, cor da bola por dano, pierce e builds
-**bridge × clean**. A `0.8.0` foi publicada no **itch.io** e na **Playgama**
-(catálogo, fora do sandbox) em **2026-11-27**. A `0.7.1` havia sido reprovada
-na auto-certificação por SDK 2.4.1; a `0.7.2` (Bridge 2.4.4) ficou local. O Y8
-recebeu a `0.8.0` e ainda não respondeu. A CrazyGames recusou a `0.8.0` clean
-sem detalhar o motivo. Nenhuma tag ou GitHub Release foi criada.
+A **0.8.1** é a linha atual, com Mundos II/III, save v3, tutorial
+simplificado/assistido, Giant Ball maior, cor da bola por dano, pierce, builds
+**bridge × clean** e a correção de ads. A `0.8.1` foi publicada no **itch.io** e
+na **Playgama** (catálogo, fora do sandbox) em **2026-11-28**. A `0.8.0` fica
+como build anterior; a `0.7.1` havia sido reprovada na auto-certificação por SDK
+2.4.1 e a `0.7.2` (Bridge 2.4.4) ficou local. O Y8 recebeu a `0.8.0` e ainda não
+respondeu. A CrazyGames recusou a `0.8.0` clean sem detalhar o motivo. Nenhuma
+tag ou GitHub Release foi criada.
 
 ## Atualização 2026-11-28 — 0.8.1 (ads)
 
@@ -36,8 +37,9 @@ sem detalhar o motivo. Nenhuma tag ou GitHub Release foi criada.
 - **Gates:** 447 testes / 37 arquivos; 48 E2E; conteúdo 19 fases / 71 ondas /
   2.781 blocos / 9.392 XP; bridge config ok; pacote bridge 20 arquivos
   (1.546.174 bytes) e clean 17 arquivos (1.431.541 bytes).
-- **Publicação:** `0.8.1` local; ainda **não** enviada ao itch.io/Playgama.
-  O GitHub Pages acompanha a `main` com o bridge.
+- **Publicação:** `0.8.1` bridge publicada no **itch.io** e na **Playgama** em
+  2026-11-28; GitHub Pages com o mesmo bridge. Y8 segue na `0.8.0` e a
+  CrazyGames segue recusada com a `0.8.0` clean.
 
 ## Atualização 2026-11-27 — 0.8.0 publicada
 
@@ -46,7 +48,7 @@ sem detalhar o motivo. Nenhuma tag ou GitHub Release foi criada.
 - **Y8:** `0.8.0` enviada; aguardando resposta do portal.
 - **CrazyGames:** `0.8.0` clean enviada e recusada, sem motivo específico. Não
   reenviar sem pedir feedback detalhado ao suporte.
-- **GameFlare:** continua bloqueado por acesso; a `0.8.0` não foi enviada.
+- **GameFlare:** continua bloqueado por acesso; a `0.8.1` não foi enviada.
 - **Tag/release:** nenhuma criada.
 
 ## Atualização 2026-11-26 — 0.8.0 bridge × clean
@@ -227,7 +229,7 @@ Números do sandbox da 0.4.0, registrados sem conclusão de qualidade/retenção
 
 A amostra é pequena demais para concluir qualidade ou retenção. O jogo foi
 aceito e publicado na Playgama; medir novamente a política de ads e a retenção
-com a `0.8.0` já publicada no catálogo.
+com a `0.8.1` já publicada no catálogo.
 
 ## Modo Endless
 
@@ -241,11 +243,11 @@ com a `0.8.0` já publicada no catálogo.
 
 | Portal | Versão | Status | URL pública | Data | Observação |
 |---|---|---|---|---|---|
-| itch.io | **0.8.0** (0.8.1 local) | **publicado** | — | 2026-11-27 | bridge; `0.8.1` com a correção de ads aguarda upload manual |
-| Playgama | **0.8.0** (0.8.1 local) | **publicado** | — | 2026-11-27 | catálogo, fora do sandbox; subir `0.8.1` e validar o rewarded real |
+| itch.io | **0.8.1** | **publicado** | — | 2026-11-28 | bridge; correção de ads publicada; `0.8.0` anterior |
+| Playgama | **0.8.1** | **publicado** | — | 2026-11-28 | catálogo, fora do sandbox; validar o rewarded real na build nova |
 | Y8.com | **0.8.0** | **em análise** | — | — | enviada; aguardando resposta do portal |
 | CrazyGames Basic | 0.8.0 clean | **recusado** | — | 2026-11-27 | recusa sem motivo específico; pedir feedback antes de reenviar |
-| GameFlare | 0.8.0 (não publicada) | **bloqueado** | — | — | sem resposta do suporte sobre login |
+| GameFlare | 0.8.1 (não publicada) | **bloqueado** | — | — | sem resposta do suporte sobre login |
 
 ### CrazyGames — como pedir detalhes e reenviar
 

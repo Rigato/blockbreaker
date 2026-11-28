@@ -1,11 +1,11 @@
 # Submission checklist — Bricklike
 
-**Versão publicada:** `0.8.0` no **itch.io** e na **Playgama** (catálogo, fora do sandbox).  
-**Linha local:** `0.8.1` (2026-11-28), patch de ads; bridge × clean; não enviada aos portais; sem tag/release.
+**Versão publicada:** `0.8.1` no **itch.io** e na **Playgama** (catálogo, fora do sandbox).  
+**Linha local:** `0.8.1` (2026-11-28), patch de ads; bridge × clean; publicada; sem tag/release.
 **Build anterior:** `0.8.0` (bridge × clean, publicada no itch.io/Playgama).
 **Y8:** `0.8.0` enviada; aguardando resposta do portal.
 **CrazyGames:** `0.8.0` **clean** enviada e recusada, sem motivo específico; pedir feedback antes de reenviar.
-**Status global:** `0.8.0` publicada no itch.io/Playgama, em análise no Y8 e recusada na CrazyGames; `0.8.1` local corrige o rewarded revive e o encadeamento de ads; assets de loja antigos ainda são da 0.6.1. Nenhuma tag ou GitHub Release foi criada.  
+**Status global:** `0.8.1` publicada no itch.io/Playgama, em análise no Y8 (0.8.0) e recusada na CrazyGames (0.8.0); `0.8.1` corrige o rewarded revive e o encadeamento de ads; assets de loja antigos ainda são da 0.6.1. Nenhuma tag ou GitHub Release foi criada.  
 **Quem submete:** o usuário, manualmente, em cada portal.
 
 Revalidar as regras de cada portal **na data da submissão**; elas mudam com
@@ -74,8 +74,8 @@ GameFlare bloqueado por acesso).
 | Item | Requisito / campo | Status |
 |---|---|---|
 | Conta e projeto | Projeto HTML5 criado pelo usuário | pendente de revisão humana |
-| Versão publicada | `0.8.0` atualizada manualmente | 0.8.0 publicado em 2026-11-27 |
-| Upload 0.8.0 | ZIP bridge final + metadata revisada | publicado; assets antigos ainda da 0.6.1 |
+| Versão publicada | `0.8.1` atualizada manualmente | 0.8.1 publicado em 2026-11-28 |
+| Upload 0.8.1 | ZIP bridge final + metadata revisada | publicado; assets antigos ainda da 0.6.1 |
 | Embed | Mobile Friendly ligado; fullscreen; click-to-play | publicado |
 | Título | Bricklike | publicado |
 | Descrição | Curta + longa em inglês, 3 mundos/18 fases (19 com tutorial) e 69 ondas (71 com tutorial) | publicada; texto novo em `portal-metadata.md` |
@@ -85,14 +85,14 @@ GameFlare bloqueado por acesso).
 | Capa | 16:9 ou 2:3 aprovada | 0.6.1; revisão humana |
 | Screenshots | 9 imagens, incluindo Workshop/Tier 4 | 0.6.1; revisão humana |
 | Ads | Nenhum ad interno no itch.io; não prometer ads na página | publicado |
-| Publicação | Usuário clica em publicar após aprovação | 0.8.0 publicado |
+| Publicação | Usuário clica em publicar após aprovação | 0.8.1 publicado |
 
 ## GameFlare
 
 | Item | Requisito / campo | Status |
 |---|---|---|
 | Conta e projeto | Projeto criado pelo usuário | bloqueado por acesso |
-| Upload | ZIP HTML5 ou link do build | pendente de desbloqueio; 0.8.0 não enviada |
+| Upload | ZIP HTML5 ou link do build | pendente de desbloqueio; 0.8.1 não enviada |
 | SDK | SDK opcional do GameFlare não é necessário | pendente de revisão humana |
 | Título | Bricklike | pendente de revisão humana |
 | Descrição | Curta + longa em inglês | pendente de revisão humana |
@@ -108,21 +108,21 @@ GameFlare bloqueado por acesso).
 | Item | Requisito / campo | Status |
 |---|---|---|
 | Conta e projeto | Projeto criado pelo usuário no Playgama | pendente de revisão humana |
-| Versão publicada | `0.8.0` bridge no catálogo, fora do sandbox | publicado em 2026-11-27 |
-| Upload | ZIP com `index.html`, config e Bridge 2.4.4 local na raiz | `0.8.0` publicado |
+| Versão publicada | `0.8.1` bridge no catálogo, fora do sandbox | publicado em 2026-11-28 |
+| Upload | ZIP com `index.html`, config e Bridge 2.4.4 local na raiz | `0.8.1` publicado |
 | Bridge | Config validado; sem logo/analytics; safe area ligada | ok nos gates |
 | Eventos | `game_ready`, `level_started/paused/resumed/completed/failed` | pendente de revisão humana |
 | Storage | `bb.save` v3 e `bb.settings` via Bridge; reload preserva | pendente de revisão humana |
 | Aviso de storage | “Progress may not be saved” em memória/fallback | pendente de teste manual |
-| Interstitial | Tutorial sem ads; campanha só com próxima onda e múltiplo de 3; Endless a cada 4; exits com cooldown de 60 s | implementado; validar no portal |
-| Rewarded | Revive opcional 1x por run; recompensa só no estado `rewarded`; Second Chance coexiste | implementado; validar no portal |
+| Interstitial | Tutorial sem ads; campanha só com próxima onda e múltiplo de 3; Endless a cada 4; cooldown único de 60 s após qualquer ad | implementado; validar no portal |
+| Rewarded | Revive opcional 1x por run; recompensa só em `rewarded`; 15 s para abrir / 180 s aberto; Second Chance coexiste | implementado; validar no portal |
 | Áudio | Mudo durante ads/background; retoma após gesto | pendente de revisão humana |
 | Título | Bricklike | pendente de revisão humana |
-| Descrição | Curta + longa em inglês, Tier 4 + economia + Workshop + 20 ondas | pendente de revisão humana |
+| Descrição | Curta + longa em inglês, 3 mundos/18 fases (19 com tutorial) e 69 ondas (71 com tutorial) | atualizada em `portal-metadata.md`; publicar |
 | Orientação | Portrait | pendente de revisão humana |
 | Assets | Capa portrait **1080×1920** e screenshots aprovadas | 0.6.1; revisão humana |
 | Review | Acompanhar a review do portal (~24 h) | pendente de revisão humana |
-| Publicação | `0.8.0` publicada; próximas atualizações passam por auto-certificação | publicado em 2026-11-27 |
+| Publicação | `0.8.1` publicada; próximas atualizações passam por auto-certificação | publicado em 2026-11-28 |
 
 **Amostra do sandbox (0.4.0, pequena):** 17/100 qualifying plays; avg play time
 5:42 vs meta 5:00; ad shows/play 1,70 vs meta 0,30; 116 launches, 31 plays,
@@ -199,7 +199,7 @@ revisar capas/screenshots/vídeo antes de qualquer novo envio da `0.8.0` clean.
 
 1. [x] Testar a 0.8.0 manualmente, publicar no itch.io e na Playgama e enviar
    ao Y8.
-2. [ ] Subir o bridge `0.8.1` no itch.io e na Playgama.
+2. [x] Subir o bridge `0.8.1` no itch.io e na Playgama (2026-11-28).
 3. [ ] Testar o rewarded real na Playgama: revive concedido e nenhum ad novo no
    Menu após o rewarded (60 s).
 4. [ ] Revisar screenshots, capas e vídeos para a 0.8.1 (os atuais são da 0.6.1).

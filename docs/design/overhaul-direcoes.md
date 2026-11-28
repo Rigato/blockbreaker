@@ -3,7 +3,7 @@
 **Status:** documento de trabalho; tutorial e pierce implementados; densidade,
 progressão e público seguem em aberto.
 **Data:** 2026-11-23 · **Atualizado:** 2026-11-27
-**Base:** `0.8.0` publicado no itch.io/Playgama (bridge × clean), 18 fases + tutorial, save v3, 22 perks.
+**Base:** `0.8.1` publicado no itch.io/Playgama (bridge × clean), 18 fases + tutorial, save v3, 22 perks.
 **Objetivo:** registrar as conversas de overhaul para não perdê-las e permitir
 decidir uma frente por vez.
 
@@ -124,7 +124,7 @@ conteúdo: `unlockedPhase` 0..18 e estatísticas por `phase-N`.
 | Mundos selecionáveis / mapa ramificado | save v4 + UI | alto |
 | Run contínua entre fases | fluxo + talvez save v4 | muito alto |
 
-**Janela:** a `0.8.0` foi publicada em 2026-11-27, então a partir de agora
+**Janela:** a `0.8.1` foi publicada em 2026-11-28, então a partir de agora
 começam a existir saves v3 reais. A janela mais barata para um save v4 (migrar
 só v1/v2 e não carregar uma população v3) está se fechando; qualquer mudança de
 modelo precisa planejar a migração v1/v2/v3 e assumir custo maior.

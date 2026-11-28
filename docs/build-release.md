@@ -230,10 +230,10 @@ Conteúdo/economia (ambos):
 
 ## Pacote atual
 
-Referência de 2026-11-28, versão **0.8.1** (patch de ads, local), com a
-**0.8.0** publicada no **itch.io** e na **Playgama**; Y8 em análise; CrazyGames
-recusou a clean. Sem tag ou GitHub Release. Confirme sempre o hash no manifesto
-antes de qualquer upload.
+Referência de 2026-11-28, versão **0.8.1** (patch de ads publicado no itch.io e
+na Playgama), com a **0.8.0** como build anterior; Y8 com a 0.8.0 em análise;
+CrazyGames recusou a 0.8.0 clean. Sem tag ou GitHub Release. Confirme sempre o
+hash no manifesto antes de qualquer upload.
 
 | Item | Bridge | Clean |
 |---|---|---|
@@ -246,11 +246,10 @@ antes de qualquer upload.
 
 ## Release por tag — somente após aprovação humana
 
-**Não crie tag ou release sem decisão explícita.** A `0.8.1` é o patch local
-de ads; a `0.8.0` está publicada no itch.io e na Playgama, mas ainda não foi
-tagueada. O Y8 está em análise e a CrazyGames recusou a clean. A submissão em
-itch.io, Playgama, Y8, Lagged, Kongregate e CrazyGames é manual e feita pelo
-responsável.
+**Não crie tag ou release sem decisão explícita.** A `0.8.1` está publicada no
+itch.io e na Playgama, mas ainda não foi tagueada. O Y8 está em análise com a
+0.8.0 e a CrazyGames recusou a 0.8.0 clean. A submissão em itch.io, Playgama, Y8,
+Lagged, Kongregate e CrazyGames é manual e feita pelo responsável.
 
 Pré-requisitos:
 

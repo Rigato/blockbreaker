@@ -1,18 +1,17 @@
 # Pacote de publicação
 
-Versão publicada: **`0.8.0`** no **itch.io** e na **Playgama** (catálogo, fora do sandbox)  
-Build local: **`0.8.1`** (patch de ads; não enviado aos portais)
-Build publicado: **`0.8.0`** (bridge × clean; bridge no itch.io/Playgama; clean recusado pela CrazyGames)
+Versão publicada: **`0.8.1`** no **itch.io** e na **Playgama** (catálogo, fora do sandbox)  
+Build: **`0.8.1`** (patch de ads publicado; sem tag ou GitHub Release)
+Build anterior: **`0.8.0`** (bridge × clean; `0.8.1` corrige os ads)
 Y8: **`0.8.0`** enviada; aguardando resposta
 CrazyGames: **`0.8.0` clean** enviada e **recusada**, sem motivo específico; pedir feedback antes de reenviar
 Tag planejada: **`v0.8.1`** (não criada; depende de aprovação humana)
 
 Este diretório reúne o material para revisão humana e submissão **manual** nos
 portais. Os uploads de itch.io/Playgama foram feitos pelo responsável; a tag e o
-GitHub Release continuam manuais. A `0.8.0` foi publicada no itch.io e na
-Playgama em 2026-11-27; o Y8 está em análise e a CrazyGames recusou a build
-clean. O patch `0.8.1` corrige o rewarded revive e o encadeamento de ads e ainda
-precisa de upload manual.
+GitHub Release continuam manuais. A `0.8.1` foi publicada no itch.io e na
+Playgama em 2026-11-28; o Y8 está em análise com a `0.8.0` e a CrazyGames recusou
+a build clean.
 
 ## Comece por aqui
 
@@ -29,12 +28,12 @@ precisa de upload manual.
 10. `store/y8/README.md` — conjunto Y8 0.8.0 (stills, promos, cards e vídeo).
 11. `store/README.md` — índice dos assets de loja.
 
-## Pacote local atual (0.8.1)
+## Pacote publicado atual (0.8.1)
 
 | Item | Bridge | Clean |
 |---|---|---|
 | ZIP | `release/blockbreaker-web.zip` | `release/blockbreaker-web-clean.zip` |
-| Status | local; aguardando upload no itch.io/Playgama | local; não reenviar à CrazyGames sem feedback |
+| Status | publicado no itch.io e na Playgama em 2026-11-28 | local; não reenviar à CrazyGames sem feedback |
 | Arquivos | 20 | 17 |
 | Tamanho | 1.546.174 bytes (~1.510 KiB) | 1.431.541 bytes (~1.398 KiB) |
 | SHA-256 | `0923f8eb0b9b77d1d6fcf6d8ea1888894361f791fe9f3ee346eba27917a07365` | `890e5419142d5f17ca34a1d3b15f293497bf3544f8f6616216a9e38b9fc9b6f7` |
@@ -48,12 +47,12 @@ precisa de upload manual.
 - O hash pode mudar em um rebuild; confirme nos manifestos antes de qualquer
   upload.
 
-## Pacote publicado (0.8.0)
+## Pacote anterior (0.8.0)
 
 | Item | Bridge | Clean |
 |---|---|---|
 | ZIP | `release/blockbreaker-web.zip` | `release/blockbreaker-web-clean.zip` |
-| Status | publicado no itch.io e na Playgama; Y8 em análise | recusado pela CrazyGames em 2026-11-27 |
+| Status | publicado no itch.io e na Playgama em 2026-11-27 | recusado pela CrazyGames em 2026-11-27 |
 | Arquivos | 20 | 17 |
 | Tamanho | 1.545.986 bytes (~1.510 KiB) | 1.431.534 bytes (~1.398 KiB) |
 | SHA-256 | `ee17abbaf000a9872dd157ddbd51c6e2abc1f960d0ece9199608fbbcfe781b2f` | `918759c7809178aa511907cc6a611b6e666843dd583a723ee3893cac62450287` |
@@ -103,14 +102,14 @@ de reutilizar em portal.
 - A tag e o GitHub Release só devem ser criados depois de teste humano e
   aprovação explícita; nenhuma foi criada.
 - Revalidar as regras de cada portal na data do upload.
-- A `0.8.0` está publicada no **itch.io** e na **Playgama** (catálogo) e em
-  análise no **Y8**. O ZIP do CrazyGames é sempre o **clean**.
-- O patch `0.8.1` (ads) está local e ainda não foi enviado aos portais; os
-  ZIPs em `release/` são os da 0.8.1.
+- A `0.8.1` está publicada no **itch.io** e na **Playgama** (catálogo); o Y8
+  segue com a `0.8.0` em análise. O ZIP do CrazyGames é sempre o **clean**.
+- O patch `0.8.1` corrige o rewarded revive e o encadeamento de ads; os ZIPs em
+  `release/` são os da 0.8.1.
 - CrazyGames reprovou a 0.3.0, a 0.4.0, a 0.5.1 e a `0.8.0` clean (2026-11-27),
   sem motivo específico. O próximo passo é pedir feedback detalhado ao suporte;
   o dono decidiu não fazer moldura/letterbox desktop.
-- GameFlare está bloqueada por login; a `0.8.0` não foi enviada.
+- GameFlare está bloqueada por login; a `0.8.1` não foi enviada.
 - A `0.1.0-mvp` é apenas histórica.
 
 ## Histórico

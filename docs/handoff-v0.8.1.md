@@ -4,8 +4,8 @@
 **Data:** 2026-11-28
 **Branch:** `main`
 **Versão do package:** `0.8.1`
-**Build:** `0.8.1` local (patch de ads); `0.8.0` publicado no itch.io e na Playgama
-**Base publicada:** `0.8.0` no itch.io e na Playgama (catálogo); Y8 com a `0.8.0` em análise; CrazyGames recusou a `0.8.0` clean
+**Build:** `0.8.1` publicado no itch.io e na Playgama; sem tag/release — bridge × clean
+**Base publicada:** `0.8.1` no itch.io e na Playgama (catálogo, fora do sandbox); Y8 com a `0.8.0` em análise; CrazyGames recusou a `0.8.0` clean
 **Repositório:** <https://github.com/Rigato/blockbreaker>
 **Pasta local:** `/mnt/SSD-Secundario/Nextcloud/5-GameProjects/4-Blockbreaker-roguelite`
 
@@ -23,7 +23,7 @@
 |---|---|
 | Branch | `main` |
 | Versão local | `0.8.1` |
-| Versão publicada | `0.8.0` no itch.io e na Playgama (catálogo, fora do sandbox) |
+| Versão publicada | `0.8.1` no itch.io e na Playgama (catálogo, fora do sandbox); Y8 com a `0.8.0` em análise |
 | Y8 | `0.8.0` enviada; aguardando resposta |
 | CrazyGames | `0.8.0` clean enviada e recusada, sem motivo específico |
 | Mundos | I · Crystal Vale; II · Neon Lattice; III · Rustwake |
@@ -36,7 +36,7 @@
 | Endless | abre no clear da fase 6 |
 | SDK bridge | Playgama Bridge **2.4.4**; runtime vendorizado local |
 | Builds | `dist/` + `blockbreaker-web.zip` (bridge); `dist-clean/` + `blockbreaker-web-clean.zip` (clean) |
-| Publicação | `0.8.1` local, não enviada aos portais; sem tag/release |
+| Publicação | `0.8.1` publicada no itch.io/Playgama em 2026-11-28; Y8 com a 0.8.0 em análise; CrazyGames recusou a 0.8.0 clean; sem tag/release |
 | Store Y8 | conjunto `store/y8/` da 0.8.0; jogo enviado, aguardando resposta |
 
 ---
@@ -166,7 +166,7 @@ npm run package
 | `npm run test:e2e` | ✅ 48 testes (bridge + mobile + clean) |
 | `npm run package` | ✅ bridge 20 arquivos; clean 17 arquivos |
 
-Pacote local da 0.8.1:
+Pacote publicado da 0.8.1:
 
 | Item | Bridge | Clean |
 |---|---|---|
@@ -193,10 +193,10 @@ Pacote local da 0.8.1:
      que nenhum ad encadeia.
    - `?adMock=show`: uma derrota normal deve mostrar o interstitial ao sair dos
      results (desde que nenhum ad tenha rodado nos últimos 60 s).
-2. **Playgama:** subir o bridge `0.8.1` e repetir o teste com um rewarded real;
-   confirmar no console a sequência `opened → rewarded → closed` e que o botão
-   Watch concede a bola. Se não conceder, capturar a sequência de estados e o
-   `advertisement.rewardedState` antes de qualquer mudança.
+2. **Playgama:** com o bridge `0.8.1` já publicado, repetir o teste com um
+   rewarded real; confirmar no console a sequência `opened → rewarded → closed`
+   e que o botão Watch concede a bola. Se não conceder, capturar a sequência de
+   estados e o `advertisement.rewardedState` antes de qualquer mudança.
 3. **Clean:** `?debug=1` em 4174; não deve existir botão de revive por anúncio
    nem requests a Playgama/CrazyGames.
 
@@ -206,8 +206,8 @@ Pacote local da 0.8.1:
 
 | Área | Estado | Ação |
 |---|---|---|
-| 0.8.1 nos portais | local; não enviada | subir o bridge 0.8.1 no itch.io e na Playgama e validar o rewarded real |
-| Playgama | 0.8.0 no catálogo | se o 0.8.1 ainda falhar, capturar estados do portal; o fallback é mapear explicitamente o placement `revive`/`extra_life` no config |
+| 0.8.1 nos portais | publicada no itch.io e na Playgama | validar o rewarded real e o Menu pós-rewarded na build publicada |
+| Playgama | 0.8.1 no catálogo | se ainda falhar, capturar estados do portal; o fallback é mapear explicitamente o placement `revive`/`extra_life` no config |
 | Y8 | 0.8.0 em análise | aguardar; não reenviar |
 | CrazyGames | 0.8.0 clean recusada | pedir o requisito exato ao suporte; não reenviar a mesma build |
 | Store antiga | capas/screenshots/previews 0.6.1 | regenerar/revisar para 0.8.1 antes de atualizar páginas |
@@ -218,8 +218,8 @@ Pacote local da 0.8.1:
 
 ## 9. Próximos passos imediatos
 
-1. Publicar o bridge `0.8.1` no **itch.io** e na **Playgama**; repetir o teste
-   humano do rewarded revive e do Menu pós-rewarded.
+1. Validar o rewarded revive e o Menu pós-rewarded no **itch.io** e na
+   **Playgama** com a `0.8.1` publicada.
 2. Acompanhar o **Y8** e responder ao portal se pedirem ajustes.
 3. Pedir feedback específico à **CrazyGames** antes de qualquer novo envio.
 4. Regenerar os assets de loja antigos para a 0.8.1.

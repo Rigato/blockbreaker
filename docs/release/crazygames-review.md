@@ -22,7 +22,7 @@ qualidade do portal”, com a mesma mensagem genérica, sem detalhamento.
 > sem motivo específico. A próxima ação é abrir um ticket no Support citando a
 > submissão da 0.8.0 e pedir o requisito exato que falhou; as hipóteses seguem
 > as desta página. Não reenviar a mesma build sem resposta. A `0.8.1` é um patch
-> de ads do bridge e não altera a build clean.
+> de ads do bridge (publicado no itch.io/Playgama) e não altera a build clean.
 
 ## 0. Atualização 2026-11-11 — segunda reprovação da 0.4.0
 

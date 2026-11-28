@@ -2,17 +2,17 @@
 
 Portrait HTML5 block breaker with roguelite progression. The repository, package,
 live URL and ZIP keep the technical slug `blockbreaker`. The published line is
-**v0.8.0** on itch.io and Playgama (catalog); the current local patch is
-**v0.8.1 — rewarded-ad revive and unified ad cooldown**. The game ships as a
-Playgama Bridge ZIP for Playgama/Y8/Lagged/itch and a clean, SDK-free ZIP for
-CrazyGames Basic and Kongregate. The content history includes the **v0.2.0
-campaign base**, the **v0.3.0 Endless mode**, the **v0.4.0
-presentation/menu/HUD/ads** pass, the **v0.5.1 tutorial/touch/laser/ads** pass,
-the **v0.6.x metaprogression and Tier 4**, and the **v0.7 two new worlds**
-(Neon Lattice and Rustwake), 18 campaign phases + tutorial, 71 waves, 2,781
-blocks, 9,392 XP, 9 bosses, 17 block types, 10 elements and per-world trail maps.
+**v0.8.1 — rewarded-ad revive and unified ad cooldown** on itch.io and Playgama
+(catalog). The game ships as a Playgama Bridge ZIP for Playgama/Y8/Lagged/itch
+and a clean, SDK-free ZIP for CrazyGames Basic and Kongregate. The content
+history includes the **v0.2.0 campaign base**, the **v0.3.0 Endless mode**, the
+**v0.4.0 presentation/menu/HUD/ads** pass, the **v0.5.1
+tutorial/touch/laser/ads** pass, the **v0.6.x metaprogression and Tier 4**, and
+the **v0.7 two new worlds** (Neon Lattice and Rustwake), 18 campaign phases +
+tutorial, 71 waves, 2,781 blocks, 9,392 XP, 9 bosses, 17 block types, 10 elements
+and per-world trail maps.
 
-The game is **live on itch.io and Playgama at v0.8.0**; **Y8 has the 0.8.0 in
+The game is **live on itch.io and Playgama at v0.8.1**; **Y8 has the 0.8.0 in
 review** and **CrazyGames rejected the 0.8.0 clean build** without a specific
 reason. GameFlare remains blocked. No tag or GitHub Release has been created.
 GitHub Pages follows `main` with the bridge build.
@@ -29,8 +29,9 @@ GitHub Pages follows `main` with the bridge build.
 - **Unified 60 s cooldown.** Wave, results, pause and rewarded paths share
   `lastAdFinishedAt`; a Menu tap right after a rewarded ad does not start
   another ad.
-- **Status.** Local 0.8.1; not uploaded to itch.io/Playgama yet. No tag or
-  GitHub Release.
+- **Status.** Published on itch.io and Playgama on 2026-11-28; no tag or GitHub
+  Release. Y8 still has the 0.8.0 in review; CrazyGames still has the 0.8.0
+  rejection.
 
 ## v0.8.0 — Bridge × clean builds
 
