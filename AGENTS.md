@@ -47,9 +47,9 @@ A estrutura canônica é fixa: `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
 
 - Não publique em portal/store (itch.io, Playgama, Y8, CrazyGames, Kongregate,
   Lagged, GameFlare) nem crie tag/release sem aprovação explícita.
-- GitHub Pages é a superfície de teste, não uma publicação de portal. Atualizar
-  a `main` para levar um build ao Pages é permitido quando o usuário pedir para
-  testar no celular/Pages; isso não conta como publicar nos portais.
+- GitHub Pages é a superfície de teste, não uma publicação de portal. O push de
+  fim de trabalho na `main` atualiza o Pages; isso não conta como publicar nos
+  portais.
 - Não altere schema de save, `PlatformService`, catálogo de perks ou economia
   sem aprovação explícita.
 - Não regenere ou substitua assets de loja sem revisão humana.
@@ -62,6 +62,9 @@ A estrutura canônica é fixa: `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
 - Atualize `README.md` (estado atual), `CHANGELOG.md` e `docs/DECISIONS.md`
   quando a mudança exigir.
 - UI e metadata em inglês; respostas ao usuário em português.
+- Agente principal: ao fim de um trabalho, rode a bateria aplicável e **sempre**
+  faça commit e push na `main`, salvo instrução explícita do usuário em
+  contrário.
 - Subagentes: primeiro `opencode/hy4-flash-free#high`; fallback
-  `opencode-go/deepseek-v4.1-flash#max`; worktrees em `/tmp/opencode`;
-  merge/push na `main` só com pedido explícito de teste/publicação.
+  `opencode-go/deepseek-v4.1-flash#max`; worktrees em `/tmp/opencode`; **nunca**
+  façam merge/push na `main` — devolvem o trabalho ao agente principal.
