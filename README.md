@@ -4,22 +4,20 @@ Portrait block breaker with roguelite progression. The repository, package, live
 URL and ZIP keep the technical slug `blockbreaker`. The game is built with
 Phaser 3.90, strict TypeScript, Vite 8, Vitest and Playwright.
 
-**Live:** itch.io and Playgama at `0.8.1` · **GitHub Pages:** bridge `0.9.0` (test build)
-
-**Portals:** the `0.9.0` has no portal upload yet; use the Pages build for device testing.
+**Live:** itch.io and Playgama at `0.9.0` · **GitHub Pages:** bridge `0.9.0`
 
 ## Estado atual
 
 | Item | Valor |
 |---|---|
 | Versão | `0.9.0` |
-| Publicado | `0.8.1` no itch.io e Playgama; a `0.9.0` é build de teste |
+| Publicado | `0.9.0` no itch.io e Playgama (bridge) |
 | Y8 | `0.8.0` em análise |
-| CrazyGames | `0.8.0` clean recusada; a `0.8.1` clean não foi enviada |
-| GitHub Pages | bridge `0.9.0` (test build) |
+| CrazyGames | `0.8.0` clean recusada; a `0.9.0` clean não foi enviada |
+| GitHub Pages | bridge `0.9.0` |
 | Ads na Playgama | rewarded revive real e Menu pós-rewarded validados na `0.8.1` (2026-11-28) |
 | Gates | 468 unit / 38 arquivos; 49 E2E; conteúdo 19 fases / 71 ondas / 2.781 blocos / 9.392 XP |
-| Próximo passo | testar a árvore do Workshop, a evolução e a migração do save no celular; depois package e QA de portal |
+| Próximo passo | validar a `0.9.0` no itch.io e na Playgama; decidir o envio da `0.9.0` clean ao CrazyGames e acompanhar o Y8 `0.8.0` |
 
 Nenhuma tag ou GitHub Release foi criada. O estado detalhado de publicação,
 riscos e próximos passos vive aqui; não há handoff versionado.

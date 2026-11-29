@@ -18,6 +18,8 @@ design fica no git; os documentos antigos estão em `docs/archive/`.
 - Save v3 mantido; `meta.unlocks` aceita perks e mods.
 - Gates: 468 unit / 38 arquivos; 49 E2E; conteúdo 19 fases / 71 ondas / 2.781
   blocos / 9.392 XP.
+- Publicado no itch.io e na Playgama em 2026-11-29 (bridge `0.9.0`); GitHub
+  Pages também em bridge `0.9.0`. Y8 e CrazyGames seguem nas versões anteriores.
 
 ## v0.8.1 — 2026-11-28
 
