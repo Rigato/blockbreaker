@@ -33,7 +33,7 @@ Nove capturas reais do build de produção em 390×844:
 
 | Arquivo | Cena |
 |---|---|
-| `01-menu-390x844.png` | menu com campanha em progresso e card do Workshop (42 Sparks, 13/22, barra de progresso) |
+| `01-menu-390x844.png` | menu com campanha em progresso e card do Workshop (contagem 0.9.0 pendente) |
 | `02-gameplay-early-390x844.png` | gameplay inicial da fase 1, com HUD, blocos, bola e paddle |
 | `03-gameplay-laser-multiball-390x844.png` | Prism Laser + Multiball |
 | `04-levelup-three-cards-390x844.png` | level-up com três cards |
@@ -41,7 +41,7 @@ Nove capturas reais do build de produção em 390×844:
 | `06-special-blocks-390x844.png` | fase 6 com todos os blocos especiais |
 | `07-boss-frost-sentinel-390x844.png` | Frost Sentinel em fase 2, com shards |
 | `08-endless-wave-1-390x844.png` | modo Endless |
-| `09-workshop-tier4-390x844.png` | Workshop com o título do Tier 4 no topo: Overkill, Shield Bash e Conductor |
+| `09-workshop-tier4-390x844.png` | **Obsoleto na 0.9.0:** o Workshop virou árvore; regenerar só após revisão humana. |
 
 ## How to Play — `public/how-to-play/`
 

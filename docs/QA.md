@@ -10,23 +10,24 @@ protocolo longo de performance e o playtest antigo ficam em
 | Gate | Comando | Referência |
 |---|---|---|
 | TypeScript | `npm run typecheck` | 0 erros |
-| Unitários | `npm test` | 447 testes / 37 arquivos |
-| Conteúdo | `npm run validate:content` | 19 fases / 71 ondas / 2.781 blocos / 9.392 XP |
+| Unitários | `npm test` | 468 testes / 38 arquivos |
+| Conteúdo | `npm run validate:content` | 19 fases / 71 ondas / 2.781 blocos / 9.392 XP; 17 perks + 19 mods |
 | Bridge config | `node scripts/validate-bridge-config.mjs` | schema 2.4.4, sem URLs externas |
 | Build | `npm run build` | `dist/` + `dist-clean/` |
-| E2E | `npm run test:e2e` | 48 testes: bridge desktop, mobile e clean |
+| E2E | `npm run test:e2e` | 49 testes: bridge desktop, mobile e clean |
 | Pacote | `npm run package` | bridge 20 arquivos / clean 17 |
 
-Os testes unitários cobrem simulação, progressão, save, conteúdo, plataforma,
-ads, bridge/clean e UI. O E2E cobre boot, tutorial, campanha, Endless, mapas,
-Workshop, ads, revive, layout, storage e clean.
+Os testes unitários cobrem simulação, progressão, perks/mods, save, conteúdo,
+plataforma, ads, bridge/clean e UI. O E2E cobre boot, tutorial, campanha, Endless, mapas,
+Workshop, evolução, ads, revive, layout, storage e clean.
 
 ## 2. Camadas de teste
 
 - **Simulação:** colisões, pierce, blocos, elementos, chefes, física e passo
   fixo de 120 Hz.
 - **Conteúdo:** `validate-content` verifica fases, ondas, blocos, XP,
-  dificuldade não-regressiva e chefes.
+  dificuldade não-regressiva, chefes, IDs únicos de perks/mods, pais de mods,
+  custos e tiers.
 - **Plataforma:** adapters bridge/clean/mock, storage, ads, eventos e timeouts.
 - **UI/E2E:** fluxo real no navegador, incluindo iframe/clean e mobile.
 - **Pacote:** `package.mjs` valida allowlist do bridge e proíbe
@@ -45,6 +46,12 @@ Antes de release, testar em build recém-gerada:
 - [ ] Pause: P, settings, retomar; relógio não conta pause/level-up/ads.
 - [ ] Ads: tutorial sem ads; interstitial no múltiplo de 3; rewarded revive;
   Menu após rewarded não toca outro ad; cooldown de 60 s.
+- [ ] Workshop 0.9: árvore Starters/T1–T4, subnós ligados, Tree/List,
+  Affordable, compra de perk e mod, mod de perk bloqueada pede o pai.
+- [ ] Evolução 0.9: slot abaixo dos 3 cards, setas, tecla 4, consome o level-up,
+  trava os outros mods da base e mostra o mod no popover de perks.
+- [ ] Save 0.9: save 0.8 com Momentum devolve 35 Sparks uma vez, mantém os IDs
+  reclassificados e não duplica o refund no reload.
 - [ ] Clean: sem requests a Playgama/CrazyGames, sem botão de ad, storage
   persistindo, aviso de fallback quando aplicável.
 - [ ] Layout: 320×568, 390×844, 430×932, 907×510, 1216×684, 1280×720 e
@@ -81,7 +88,9 @@ Protocolo para validar diversão, ritmo e balance:
 - **Perguntas:** controle/edge assist, clareza de XP/perk, poder crescente,
   tutorial, ads, Workshop e o que mudaria primeiro.
 
-Playtest da 0.8.1 deve incluir o rewarded real na Playgama e o Menu pós-rewarded.
+O rewarded real e o Menu pós-rewarded foram validados na Playgama com a 0.8.1
+(2026-11-28). O playtest da 0.9.0 deve incluir a árvore do Workshop, a escolha
+de evolução e a regra de um mod ativo por perk.
 
 ## 6. Performance
 

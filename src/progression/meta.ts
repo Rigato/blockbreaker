@@ -2,15 +2,21 @@ import type {
   MetaProgress,
   MetaPurchaseError,
   MetaState,
-  MetaUnlockView,
+  WorkshopNodeView,
 } from '../game/contracts';
 import {
-  META_UNLOCKS,
+  MOD_UNLOCKS,
+  PERK_UNLOCKS,
+  getModParentState,
   getUnlock,
   getUnlockPresentation,
+  isModUnlocked,
   isPerkUnlocked,
+  type MetaModUnlock,
   type MetaUnlock,
 } from '../content/meta';
+import { PERK_CATALOG } from '../content/perks';
+import { PERK_MOD_CATALOG } from '../content/perkMods';
 
 /** Safety cap for a single campaign or Endless run; normal runs stay below it. */
 export const MAX_SPARKS_PER_RUN = 250;
@@ -27,13 +33,16 @@ export const SPARKS_PER_FIRST_CLEAR = 6;
 /** One-time bonus for clearing the final phase of a world. */
 export const SPARKS_PER_WORLD_CLEAR = 30;
 
+/** Historical Momentum price, refunded once when a v0.8 save is migrated. */
+export const MOMENTUM_REFUND = 35;
+
 /** Consecutive block hits that each grant one Spark, once per wave. */
 export const COMBO_SPARK_MILESTONES = [5, 10, 15] as const;
 
 type UnknownRecord = Record<string, unknown>;
 
 export type PurchaseUnlockResult =
-  | { ok: true; meta: MetaProgress; unlock: MetaUnlock }
+  | { ok: true; meta: MetaProgress; unlock: MetaUnlock | MetaModUnlock }
   | { ok: false; error: MetaPurchaseError; meta: MetaProgress };
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -66,8 +75,26 @@ export function sanitizeMeta(value: unknown): MetaProgress {
 }
 
 /**
+ * v0.9 migration: Momentum was removed from the catalog. Refund its historical
+ * price once and drop the id. Reclassified laser/boss ids stay in place because
+ * they now resolve as mod unlocks. Must run before sanitizeMeta.
+ */
+export function migrateMetaForV090(value: unknown): {
+  meta: MetaProgress;
+  migrated: boolean;
+} {
+  const record = isRecord(value) ? value : {};
+  const raw = Array.isArray(record.unlocks) ? record.unlocks : [];
+  const hadMomentum = raw.some((id) => id === 'momentum');
+  const sparks = nonNegativeInteger(record.sparks) + (hadMomentum ? MOMENTUM_REFUND : 0);
+  const meta = sanitizeMeta({ sparks, unlocks: raw });
+  return { meta, migrated: hadMomentum };
+}
+
+/**
  * Pure purchase. Known, unowned and affordable unlocks debit Sparks and append
- * the id; every failure returns the sanitized input unchanged.
+ * the id; every failure returns the sanitized input unchanged. A mod requires
+ * its parent perk to be owned first.
  */
 export function purchaseUnlock(
   meta: MetaProgress,
@@ -78,6 +105,13 @@ export function purchaseUnlock(
   if (!unlock) return { ok: false, error: 'unknown', meta: current };
   if (current.unlocks.includes(id)) {
     return { ok: false, error: 'owned', meta: current };
+  }
+  const mod = MOD_UNLOCKS.find((candidate) => candidate.id === id);
+  if (mod) {
+    const parent = getModParentState(current, mod);
+    if (!parent.parentUnlocked) {
+      return { ok: false, error: 'requires', meta: current };
+    }
   }
   if (current.sparks < unlock.cost) {
     return { ok: false, error: 'insufficient', meta: current };
@@ -160,22 +194,57 @@ export class RunSparkWaveClaims {
   }
 }
 
-/** Workshop view built from the catalog, with all twelve current unlocks. */
+/** Builds the Workshop tree: 17 perk roots with their mod children. */
 export function getMetaState(meta: MetaProgress): MetaState {
   const current = sanitizeMeta(meta);
-  const unlocks: MetaUnlockView[] = META_UNLOCKS.map((unlock) => {
-    const presentation = getUnlockPresentation(unlock.id);
+  const perkTier = new Map(PERK_UNLOCKS.map((unlock) => [unlock.id, unlock.tier]));
+  const nodes: WorkshopNodeView[] = PERK_CATALOG.map((perk) => {
+    const cost = PERK_UNLOCKS.find((unlock) => unlock.id === perk.id)?.cost ?? 0;
+    const tier = perkTier.get(perk.id) ?? 0;
+    const owned = isPerkUnlocked(current, perk.id);
+    const children = PERK_MOD_CATALOG.filter(
+      (mod) => mod.parentPerkId === perk.id,
+    ).map((mod): WorkshopNodeView => {
+      const presentation = getUnlockPresentation(mod.id);
+      return {
+        id: mod.id,
+        kind: 'mod',
+        name: presentation?.name ?? mod.id,
+        description: presentation?.description ?? '',
+        cost: mod.cost,
+        tier: mod.tier,
+        parentId: perk.id,
+        parentName: perk.name,
+        fixed: mod.fixed,
+        owned: isModUnlocked(current, mod.id),
+        affordable: current.sparks >= mod.cost,
+        available: isPerkUnlocked(current, perk.id),
+        children: [],
+      };
+    });
+
     return {
-      id: unlock.id,
-      name: presentation?.name ?? unlock.id,
-      description: presentation?.description ?? '',
-      cost: unlock.cost,
-      tier: unlock.tier,
-      unlocked: isPerkUnlocked(current, unlock.id),
-      affordable: current.sparks >= unlock.cost,
+      id: perk.id,
+      kind: 'perk',
+      name: perk.name,
+      description: perk.description,
+      cost,
+      tier,
+      fixed: perk.maxLevel === 1,
+      owned,
+      affordable: owned || current.sparks >= cost,
       available: true,
+      children,
     };
   });
 
-  return { sparks: current.sparks, unlocks };
+  const allMods = nodes.flatMap((node) => node.children);
+  return {
+    sparks: current.sparks,
+    nodes,
+    perksUnlocked: nodes.filter((node) => node.owned).length,
+    perksTotal: nodes.length,
+    modsUnlocked: allMods.filter((node) => node.owned).length,
+    modsTotal: allMods.length,
+  };
 }

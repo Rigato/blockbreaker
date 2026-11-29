@@ -84,7 +84,10 @@ export interface EndlessStats {
   runs: number;
 }
 
-/** Persisted meta progression. Unlocks are perk ids bought in the Workshop. */
+/**
+ * Persisted meta progression. `unlocks` stores generic content ids: perk
+ * unlocks and perk mods bought in the Workshop. Save v3 keeps this shape.
+ */
 export interface MetaProgress {
   sparks: number;
   unlocks: string[];
@@ -138,25 +141,42 @@ export interface SaveV2 {
   updatedAt: number;
 }
 
-/** One Workshop card: a locked perk with its cost and current state. */
-export interface MetaUnlockView {
+/** One node in the Workshop tree: a perk (root) or one of its mods (child). */
+export interface WorkshopNodeView {
   id: string;
+  kind: 'perk' | 'mod';
   name: string;
   description: string;
   cost: number;
   tier: number;
-  unlocked: boolean;
+  /** Mods only: the perk this node belongs to. */
+  parentId?: string;
+  /** Mods only: display name of the parent perk. */
+  parentName?: string;
+  /** Mods with a single-level parent show a fixed magnitude. */
+  fixed: boolean;
+  owned: boolean;
   affordable: boolean;
+  /** False when a mod's parent perk is still locked. */
   available: boolean;
+  children: readonly WorkshopNodeView[];
 }
 
 /** Read-only meta progression state consumed by the Workshop UI. */
 export interface MetaState {
   sparks: number;
-  unlocks: readonly MetaUnlockView[];
+  nodes: readonly WorkshopNodeView[];
+  perksUnlocked: number;
+  perksTotal: number;
+  modsUnlocked: number;
+  modsTotal: number;
 }
 
-export type MetaPurchaseError = 'unknown' | 'owned' | 'insufficient';
+export type MetaPurchaseError =
+  | 'unknown'
+  | 'owned'
+  | 'insufficient'
+  | 'requires';
 
 export interface MetaPurchaseResult {
   ok: boolean;
@@ -177,6 +197,8 @@ export interface SettingsV1 {
 export interface SaveSnapshot {
   save: SaveV3;
   settings: SettingsV1;
+  /** Runtime-only: the save was migrated on load and should be persisted. */
+  migrated?: boolean;
 }
 
 /** Persistence boundary used by the M3 game; backed by PlatformService storage. */
@@ -222,20 +244,49 @@ export interface RunModifiers {
   laserWidthMultiplier: number;
   /** Multiplier applied to the laser cooldown (lower is faster). */
   laserCooldownMultiplier: number;
-  /** Momentum: damage bonus fraction added per consecutive block hit. */
-  momentumDamageStep: number;
-  /** Momentum: maximum damage bonus fraction. */
-  momentumDamageCap: number;
-  /** Momentum: XP bonus fraction added per consecutive block hit. */
-  momentumXpStep: number;
-  /** Momentum: maximum XP bonus fraction. */
-  momentumXpCap: number;
   /** Remaining Second Chance revives for the run. */
   reviveCharges: number;
+  /** Balls spawned by each Second Chance revive. */
+  reviveBalls: number;
   /** Blocks destroyed between Bombardier charges; null when not acquired. */
   bombardierEvery: number | null;
+  /** Bombardier blast damage at the center and in the ring. */
+  bombardierCenterDamage: number;
+  bombardierRingDamage: number;
   /** Blocks destroyed between Boss Slayer charges; null when not acquired. */
   bossSlayerEvery: number | null;
+  /** Boss Slayer bonus damage per consumed charge. */
+  bossSlayerDamage: number;
+  /** Safety Net mod: bonus damage and hits on the safety ball. */
+  safetyNetBounceBonus: number;
+  safetyNetBounceHits: number;
+  /** Wide Paddle mod: bonus damage when the paddle is moving. */
+  paddleChargeBonus: number;
+  /** Minimum paddle speed that arms Charged Guard. */
+  paddleChargeSpeed: number;
+  /** Foresight mod: bonus damage on the marked block. */
+  foresightMarkBonus: number;
+  /** Multiball mod: faster lost-ball respawn in milliseconds; null when off. */
+  multiballRelayMs: number | null;
+  /** Quick Study mod: XP fraction gained per level-up and its cap. */
+  quickStudyCompoundStep: number;
+  quickStudyCompoundCap: number;
+  /** Arcane Turret mod: aim at the lowest ball and refund cooldown on kills. */
+  turretFocus: boolean;
+  turretFocusRefund: number;
+  /** Critical Strike mod: splash damage to one orthogonal neighbour. */
+  critShatterDamage: number;
+  /** Explosive Core mod: use the wider 3x3 blast. */
+  explosiveCoreWide: boolean;
+  /** Sticky Paddle mod: damage per 400 ms held and its cap. */
+  stickyHoldDamageStep: number;
+  stickyHoldMaxBonus: number;
+  /** Giant Ball mod: splash damage to orthogonal neighbours on a kill. */
+  giantBallCrushDamage: number;
+  /** Overkill mod: also splash the diagonal crown. */
+  overkillDeepCut: boolean;
+  /** Overkill mod: diagonal splash damage. */
+  overkillDeepCutDamage: number;
   /** Hot Streak: consecutive block hits required to trigger; 0 when not acquired. */
   hotStreakHits: number;
   /** Hot Streak: bonus ball damage while the buff is active. */
@@ -248,6 +299,8 @@ export interface RunModifiers {
   shieldBashEvery: number | null;
   /** Shield Bash: shockwave damage. */
   shieldBashDamage: number;
+  /** Shield Bash mod: extra damage on the bottom row (0 when off). */
+  shieldBashBottomDamage: number;
   /** Shield Bash: number of bottom rows hit by the shockwave. */
   shieldBashRows: number;
   /** Conductor: fraction of laser level added as chain damage; 0 when not acquired. */
@@ -299,6 +352,21 @@ export interface PerkState {
   name: string;
   level: number;
   maxLevel: number;
+  /** Active evolution mod name, when this perk has one. */
+  modName?: string;
+}
+
+/** One evolution choice offered alongside the three normal cards. */
+export interface EvolutionOffer {
+  id: string;
+  name: string;
+  description: string;
+  parentId: string;
+  parentName: string;
+  parentLevel: number;
+  tier: number;
+  /** True when the parent perk is unique and the mod has a fixed value. */
+  fixed: boolean;
 }
 
 export interface LaserHudState {
@@ -466,6 +534,10 @@ export interface HudSnapshot {
   perksUnlocked?: number;
   /** Total perks in the fixed catalog. */
   perksTotal?: number;
+  /** Perk mods owned in this save. */
+  modsUnlocked?: number;
+  /** Total perk mods in the fixed catalog. */
+  modsTotal?: number;
   /** True when at least one locked perk can be bought with the current Sparks. */
   workshopReady?: boolean;
   /** Non-null only while the results screen is open. */
@@ -476,6 +548,13 @@ export interface HudSnapshot {
   tutorial?: TutorialState | null;
   /** Boss health for the current wave; optional until integrated. */
   boss?: { name: string; hp: number; maxHp: number; phase: number } | null;
+  /** Boss Slayer mod progress; null when the mod is not active. */
+  bossSlayer?: {
+    armed: boolean;
+    progress: number;
+    every: number;
+    damage: number;
+  } | null;
   /** Active wave challenge; optional until integrated. */
   rule?: {
     kind: 'timeLimit' | 'noLaser' | 'noMultiball' | 'gust';
@@ -513,12 +592,14 @@ export interface XpGain {
   pendingLevelUps: number;
 }
 
-/** Result of choosing or force-granting a perk. */
+/** Result of choosing or force-granting a perk or evolution mod. */
 export interface PerkChoice {
   perk: PerkState;
+  /** Set when the choice was an evolution mod. */
+  mod?: EvolutionOffer;
   modifiers: RunModifiers;
   pendingLevelUps: number;
-  /** Extra balls to spawn when gameplay resumes (Multiball). */
+  /** Extra balls to spawn when gameplay resumes (Multiball / Second Wind). */
   spawnedBalls: number;
 }
 
@@ -533,6 +614,8 @@ export interface RunStartOptions {
   readonly paddleWidthMultiplier?: number;
   /** Radians per second the ball turns toward the last remaining block. */
   readonly lastBlockMagnetTurnRate?: number;
+  /** Perk mods owned in the meta; they still need to be chosen in-run. */
+  readonly unlockedModIds?: Iterable<string>;
 }
 
 /**
@@ -559,9 +642,15 @@ export interface ProgressionService {
   addXp(baseAmount: number): XpGain;
   /** Generates the next three-card offer; call only when pendingLevelUps > 0. */
   takeOffers(): readonly PerkOffer[];
+  /** Eligible evolution mods for the current level-up, in stable order. */
+  takeEvolutionOffers(): readonly EvolutionOffer[];
   choosePerk(perkId: string): PerkChoice;
+  /** Chooses an evolution mod and consumes the level-up. */
+  chooseEvolution(modId: string): PerkChoice;
   /** Debug-only: grants one level without consuming a queued level up. */
   grantPerk(perkId: string): PerkChoice;
+  /** Debug-only: activates a mod without consuming a queued level up. */
+  grantMod(modId: string): PerkChoice;
   getCatalog(): readonly PerkSummary[];
 }
 
@@ -616,6 +705,8 @@ export interface GameCommands {
   getHudState(): HudSnapshot;
   /** Chooses a card from the current level-up offer. */
   choosePerk(perkId: string): void;
+  /** Chooses an evolution mod from the current level-up offer. */
+  chooseEvolution(modId: string): void;
   fireLaser(): void;
   getPerkCatalog(): readonly PerkSummary[];
   getTuning(): SimTuning;

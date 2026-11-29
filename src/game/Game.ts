@@ -8,6 +8,7 @@ import type {
   InterstitialResult,
   MetaPurchaseResult,
   MetaState,
+  PerkChoice,
   PerkSummary,
   PhaseResult,
   PhaseSelectInfo,
@@ -32,8 +33,7 @@ import { gameEvents } from './events';
 import { AudioService } from '../audio';
 import { ENDLESS_PHASE, endlessEnding, endlessWave } from '../content/endless';
 import { endingForResult } from '../content/endings';
-import { getUnlockedPerkIds } from '../content/meta';
-import { PERK_CATALOG } from '../content/perks';
+import { getUnlockedModIds, getUnlockedPerkIds } from '../content/meta';
 import { CAMPAIGN_PHASE_COUNT, PHASES } from '../content/phases';
 import { summarizePhase } from '../content/phasePresentation';
 import {
@@ -163,6 +163,7 @@ export class BlockBreakerGame implements GameCommands {
   private nextWaveAt = 0;
   private levelUpRevealAt = 0;
   private ballRespawnLeftMs = 0;
+  private relayRespawnsLeft = 0;
   private adBusy = false;
   private save: SaveV3 = createDefaultSave();
   private settings: SettingsV1 = createDefaultSettings();
@@ -270,7 +271,9 @@ export class BlockBreakerGame implements GameCommands {
     });
     document.addEventListener('visibilitychange', this.handleVisibility);
 
-    this.runState.startRun(1, getUnlockedPerkIds(this.save.meta));
+    this.runState.startRun(1, getUnlockedPerkIds(this.save.meta), {
+      unlockedModIds: getUnlockedModIds(this.save.meta),
+    });
     this.world.applyRunModifiers(this.runState.modifiers);
     this.syncHud(true);
 
@@ -349,7 +352,10 @@ export class BlockBreakerGame implements GameCommands {
     this.adReviveUsed = false;
     this.tutorialStep = null;
     this.waveIntroUntil = 0;
-    this.runState.startRun(this.runSeed, getUnlockedPerkIds(this.save.meta));
+    this.runState.startRun(this.runSeed, getUnlockedPerkIds(this.save.meta), {
+      unlockedModIds: getUnlockedModIds(this.save.meta),
+    });
+    this.world.resetBossSlayer();
     this.loadEndlessWave(1);
     this.scene.setPhase('phase-6', 5);
     this.scene.setMenuMode(false);
@@ -428,7 +434,9 @@ export class BlockBreakerGame implements GameCommands {
       lastBlockMagnetTurnRate: phase.tutorial
         ? GAME_CONFIG.tutorial.lastBlockMagnetTurnRate
         : undefined,
+      unlockedModIds: getUnlockedModIds(this.save.meta),
     });
+    this.world.resetBossSlayer();
     this.loadPhaseWave(this.currentWaveIndex);
     this.scene.setPhase(phase.id, phase.index);
     this.scene.setMenuMode(false);
@@ -813,32 +821,45 @@ export class BlockBreakerGame implements GameCommands {
 
   choosePerk(perkId: string): void {
     if (this.phase !== 'levelup') return;
-
     try {
-      const previousSafety = this.world.safetyCharges;
-      const choice = this.runState.choosePerk(perkId);
-      this.pendingPerkBalls += choice.spawnedBalls;
-      this.world.applyRunModifiers(choice.modifiers);
-      this.world.setSafetyCharges(
-        choice.perk.id === 'safety_net'
-          ? choice.modifiers.safetyNetCharges
-          : previousSafety,
-      );
-
-      if (choice.pendingLevelUps > 0) {
-        const offers = this.runState.takeOffers();
-        this.syncHud(true);
-        gameEvents.emit('levelup:offered', {
-          offers,
-          level: this.runState.level,
-        });
-        return;
-      }
-
-      this.finishLevelUp();
+      this.applyProgressionChoice(this.runState.choosePerk(perkId));
     } catch (error) {
       console.warn('[progression] could not choose perk', error);
     }
+  }
+
+  chooseEvolution(modId: string): void {
+    if (this.phase !== 'levelup') return;
+    try {
+      this.applyProgressionChoice(this.runState.chooseEvolution(modId));
+    } catch (error) {
+      console.warn('[progression] could not choose evolution', error);
+    }
+  }
+
+  private applyProgressionChoice(choice: PerkChoice): void {
+    const previousSafety = this.world.safetyCharges;
+    this.pendingPerkBalls += choice.spawnedBalls;
+    this.world.applyRunModifiers(choice.modifiers);
+    this.world.setSafetyCharges(
+      choice.perk.id === 'safety_net'
+        ? choice.modifiers.safetyNetCharges
+        : previousSafety,
+    );
+
+    if (choice.pendingLevelUps > 0) {
+      const offers = this.runState.takeOffers();
+      const evolutions = this.runState.takeEvolutionOffers();
+      this.syncHud(true);
+      gameEvents.emit('levelup:offered', {
+        offers,
+        evolutions,
+        level: this.runState.level,
+      });
+      return;
+    }
+
+    this.finishLevelUp();
   }
 
   fireLaser(): void {
@@ -912,6 +933,20 @@ export class BlockBreakerGame implements GameCommands {
     if (choice.spawnedBalls > 0) {
       this.world.spawnPerkBalls(choice.spawnedBalls);
     }
+    this.syncHud(true);
+  }
+
+  debugGrantMod(modId: string): void {
+    if (this.phase !== 'playing' && this.phase !== 'paused') return;
+
+    const previousSafety = this.world.safetyCharges;
+    const choice = this.runState.grantMod(modId);
+    this.world.applyRunModifiers(choice.modifiers);
+    this.world.setSafetyCharges(
+      choice.perk.id === 'safety_net'
+        ? choice.modifiers.safetyNetCharges
+        : previousSafety,
+    );
     this.syncHud(true);
   }
 
@@ -1035,6 +1070,13 @@ export class BlockBreakerGame implements GameCommands {
       const snapshot: SaveSnapshot = await this.saveRepository.load();
       this.save = snapshot.save;
       this.settings = snapshot.settings;
+      if (snapshot.migrated) {
+        try {
+          await this.saveRepository.save(this.save);
+        } catch (error) {
+          console.warn('[save] could not persist migrated save', error);
+        }
+      }
     } catch (error) {
       console.warn('[save] could not load save; using defaults', error);
       this.save = createDefaultSave();
@@ -1073,10 +1115,15 @@ export class BlockBreakerGame implements GameCommands {
    * ball; the extra balls follow automatically in a short sequence.
    */
   private armMultiballForWave(): void {
+    const modifiers = this.runState.modifiers;
     this.pendingMultiballBalls = Math.max(
       0,
-      Math.floor(this.runState.modifiers.multiballLevel),
+      Math.floor(modifiers.multiballLevel),
     );
+    this.relayRespawnsLeft =
+      modifiers.multiballRelayMs !== null
+        ? Math.max(0, Math.floor(modifiers.multiballLevel))
+        : 0;
     this.multiballLaunchArmed = false;
     this.nextMultiballLaunchAt = 0;
   }
@@ -1131,8 +1178,10 @@ export class BlockBreakerGame implements GameCommands {
     if (this.phase !== 'levelup' || this.levelUpRevealAt <= 0) return;
     this.levelUpRevealAt = 0;
     const offers = this.runState.takeOffers();
+    const evolutions = this.runState.takeEvolutionOffers();
     gameEvents.emit('levelup:offered', {
       offers,
+      evolutions,
       level: this.runState.level,
     });
   }
@@ -1911,7 +1960,19 @@ export class BlockBreakerGame implements GameCommands {
     if (multiballLevel <= 0) return;
     const target = 1 + multiballLevel;
     if (this.world.balls.length >= target) return;
-    if (this.ballRespawnLeftMs <= 0) this.ballRespawnLeftMs = BALL_RESPAWN_MS;
+    if (this.ballRespawnLeftMs <= 0) {
+      this.ballRespawnLeftMs = this.takeRespawnDelay();
+    }
+  }
+
+  /** Relay spends its per-wave charges before falling back to the long timer. */
+  private takeRespawnDelay(): number {
+    const relayMs = this.runState.modifiers.multiballRelayMs;
+    if (relayMs !== null && this.relayRespawnsLeft > 0) {
+      this.relayRespawnsLeft -= 1;
+      return relayMs;
+    }
+    return BALL_RESPAWN_MS;
   }
 
   private tickBallRespawn(deltaMs: number): void {
@@ -1934,7 +1995,7 @@ export class BlockBreakerGame implements GameCommands {
       this.world.outcome === 'playing' &&
       this.world.balls.length < target
     ) {
-      this.ballRespawnLeftMs = BALL_RESPAWN_MS;
+      this.ballRespawnLeftMs = this.takeRespawnDelay();
     } else {
       this.ballRespawnLeftMs = 0;
     }
@@ -1953,8 +2014,12 @@ export class BlockBreakerGame implements GameCommands {
     const stats = !endless && phase ? getPhaseStats(this.save, phase.id) : null;
     const endlessStats = endless ? getEndlessStats(this.save) : null;
     const meta = buildMetaState(this.save.meta);
-    const workshopReady = meta.unlocks.some(
-      (unlock) => !unlock.unlocked && unlock.affordable,
+    const workshopReady = meta.nodes.some(
+      (node) =>
+        (!node.owned && node.affordable && node.available) ||
+        node.children.some(
+          (child) => !child.owned && child.affordable && child.available,
+        ),
     );
     const laser =
       modifiers.laserCooldown !== null
@@ -2001,15 +2066,7 @@ export class BlockBreakerGame implements GameCommands {
       : null;
     const combo =
       this.world.comboCount > 0
-        ? {
-            count: this.world.comboCount,
-            multiplier:
-              1 +
-              Math.min(
-                modifiers.momentumDamageCap,
-                this.world.comboCount * modifiers.momentumDamageStep,
-              ),
-          }
+        ? { count: this.world.comboCount, multiplier: 1 }
         : null;
     const boss = this.world.boss;
     const waveIntro =
@@ -2074,9 +2131,20 @@ export class BlockBreakerGame implements GameCommands {
       endlessUnlocked: this.save.campaignComplete,
       sparks: meta.sparks,
       runSparks: this.runSparks,
-      perksUnlocked: getUnlockedPerkIds(this.save.meta).length,
-      perksTotal: PERK_CATALOG.length,
+      perksUnlocked: meta.perksUnlocked,
+      perksTotal: meta.perksTotal,
+      modsUnlocked: meta.modsUnlocked,
+      modsTotal: meta.modsTotal,
       workshopReady,
+      bossSlayer:
+        modifiers.bossSlayerEvery !== null && boss && boss.hp > 0
+          ? {
+              armed: this.world.bossSlayerArmed,
+              progress: this.world.bossSlayerProgress,
+              every: modifiers.bossSlayerEvery,
+              damage: modifiers.bossSlayerDamage,
+            }
+          : null,
       boss:
         boss && boss.hp > 0
           ? { name: boss.name, hp: boss.hp, maxHp: boss.maxHp, phase: boss.phase }

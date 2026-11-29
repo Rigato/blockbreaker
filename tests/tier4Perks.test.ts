@@ -640,7 +640,7 @@ function launchForLaser(world: World): void {
 
 describe('Conductor', () => {
   it('chains once to an orthogonal neighbour for half the laser level', () => {
-    const world = laserWorld(3, GAME_CONFIG.perks.conductorChainFactor);
+    const world = laserWorld(3, GAME_CONFIG.perks.conductorChainBase);
     const primary = addBlock(world, {
       id: 'laser-primary',
       left: 330,
@@ -671,7 +671,7 @@ describe('Conductor', () => {
   });
 
   it('uses the minimum of one damage at laser level one', () => {
-    const world = laserWorld(1, GAME_CONFIG.perks.conductorChainFactor);
+    const world = laserWorld(1, GAME_CONFIG.perks.conductorChainBase);
     const primary = addBlock(world, {
       id: 'laser-low-primary',
       left: 330,
@@ -733,7 +733,7 @@ describe('Conductor', () => {
   });
 
   it('chains only once even with several adjacent blocks', () => {
-    const world = laserWorld(3, GAME_CONFIG.perks.conductorChainFactor);
+    const world = laserWorld(3, GAME_CONFIG.perks.conductorChainBase);
     addBlock(world, {
       id: 'laser-many-primary',
       left: 330,
@@ -776,7 +776,7 @@ describe('Conductor', () => {
   });
 
   it('never chains to a block already hit by the beam', () => {
-    const world = laserWorld(3, GAME_CONFIG.perks.conductorChainFactor);
+    const world = laserWorld(3, GAME_CONFIG.perks.conductorChainBase);
     const primary = addBlock(world, {
       id: 'laser-beam-primary',
       left: 330,
@@ -811,6 +811,6 @@ describe('Conductor', () => {
     expect(GAME_CONFIG.perks.shieldBashEvery).toBe(8);
     expect(GAME_CONFIG.perks.shieldBashDamage).toBe(1);
     expect(GAME_CONFIG.perks.shieldBashRows).toBe(2);
-    expect(GAME_CONFIG.perks.conductorChainFactor).toBe(0.5);
+    expect(GAME_CONFIG.perks.conductorChainBase).toBe(0.5);
   });
 });

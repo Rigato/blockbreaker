@@ -6,17 +6,19 @@ Phaser 3.90, strict TypeScript, Vite 8, Vitest and Playwright.
 
 **Live:** itch.io and Playgama at `0.8.1` · **GitHub Pages:** bridge `0.8.1`
 
+**Test:** `0.9.0` on `feat/0.9.0-perk-mods` (no portal upload yet)
+
 ## Estado atual
 
 | Item | Valor |
 |---|---|
-| Versão | `0.8.1` |
-| Publicado | itch.io e Playgama (catálogo, fora do sandbox) |
+| Versão | `0.9.0` |
+| Publicado | `0.8.1` no itch.io e Playgama; a `0.9.0` é build de teste |
 | Y8 | `0.8.0` em análise |
 | CrazyGames | `0.8.0` clean recusada; a `0.8.1` clean não foi enviada |
 | GitHub Pages | bridge `0.8.1` |
-| Gates | 447 unit / 37 arquivos; 48 E2E; conteúdo 19 fases / 71 ondas / 2.781 blocos / 9.392 XP |
-| Próximo passo | validar o rewarded revive real na Playgama e confirmar que o Menu pós-rewarded não toca outro ad |
+| Gates | 468 unit / 38 arquivos; 49 E2E; conteúdo 19 fases / 71 ondas / 2.781 blocos / 9.392 XP |
+| Próximo passo | testar a árvore do Workshop, a evolução e a migração do save; depois package e QA de portal |
 
 Nenhuma tag ou GitHub Release foi criada. O estado detalhado de publicação,
 riscos e próximos passos vive aqui; não há handoff versionado.
@@ -25,7 +27,7 @@ riscos e próximos passos vive aqui; não há handoff versionado.
 
 - **3 mundos:** I · Crystal Vale, II · Neon Lattice, III · Rustwake.
 - **18 fases + tutorial:** 69 ondas de campanha / 71 com tutorial.
-- **17 blocos, 10 elementos, 9 chefes, 22 perks.**
+- **17 blocos, 10 elementos, 9 chefes, 17 perks + 19 mods.**
 - **Endless** abre no clear da fase 6.
 - **Save v3:** `unlockedPhase` 0..18; a run ativa não é salva.
 
@@ -34,7 +36,7 @@ riscos e próximos passos vive aqui; não há handoff versionado.
 ```bash
 npm ci
 npm run typecheck
-npm test                 # 447 unit
+npm test                 # 468 unit
 npm run validate:content
 node scripts/validate-bridge-config.mjs
 npm run build            # dist/ (bridge) + dist-clean/ (clean)

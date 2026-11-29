@@ -41,7 +41,7 @@ Do GDD v0.7.2 / estado atual da `main`:
 
 - 3 mundos, 18 fases de campanha (19 com o tutorial).
 - 9 chefes.
-- 22 perks.
+- 17 perks + 19 perk mods.
 - Grátis, browser e mobile-friendly; sem download.
 
 ## Sugestão de uso

@@ -10,7 +10,7 @@ import type {
 } from '../game/contracts';
 import { GAME_CONFIG } from '../game/config';
 import { MAX_PHASE_INDEX } from '../content/worlds';
-import { sanitizeMeta } from './meta';
+import { migrateMetaForV090, sanitizeMeta } from './meta';
 
 /**
  * Highest campaign phase; `unlockedPhase` is clamped to 0..MAX_PHASE
@@ -141,12 +141,23 @@ export function parseSave(
   raw: string | null | undefined,
   now: number = Date.now(),
 ): SaveV3 {
+  return parseSaveDetailed(raw, now).save;
+}
+
+/**
+ * Detailed parse used by the repository so a migrated save can be persisted
+ * immediately. The migration is data-only; the schema stays v3.
+ */
+export function parseSaveDetailed(
+  raw: string | null | undefined,
+  now: number = Date.now(),
+): { save: SaveV3; migrated: boolean } {
   const parsed = parseJson(raw);
   if (
     !isRecord(parsed) ||
     (parsed.version !== 1 && parsed.version !== 2 && parsed.version !== SAVE_VERSION)
   ) {
-    return createDefaultSave(now);
+    return { save: createDefaultSave(now), migrated: false };
   }
 
   const sourceVersion = parsed.version;
@@ -181,19 +192,25 @@ export function parseSave(
     unlockedPhase = Math.max(unlockedPhase, WORLD_ONE_FINAL_INDEX + 1);
   }
 
+  // v1 has no meta block: starters stay implicit and nothing is bought yet.
+  const migrated =
+    sourceVersion >= 2
+      ? migrateMetaForV090(parsed.meta)
+      : { meta: { sparks: 0, unlocks: [] }, migrated: false };
+
   return {
-    version: SAVE_VERSION,
-    unlockedPhase,
-    phases,
-    endless: sanitizeEndlessStats(parsed.endless),
-    campaignComplete,
-    // v1 has no meta block: starters stay implicit and nothing is bought yet.
-    meta: sourceVersion >= 2
-      ? sanitizeMeta(parsed.meta)
-      : { sparks: 0, unlocks: [] },
-    updatedAt: isFiniteNumber(parsed.updatedAt) && parsed.updatedAt >= 0
-      ? parsed.updatedAt
-      : now,
+    save: {
+      version: SAVE_VERSION,
+      unlockedPhase,
+      phases,
+      endless: sanitizeEndlessStats(parsed.endless),
+      campaignComplete,
+      meta: migrated.meta,
+      updatedAt: isFiniteNumber(parsed.updatedAt) && parsed.updatedAt >= 0
+        ? parsed.updatedAt
+        : now,
+    },
+    migrated: migrated.migrated,
   };
 }
 
@@ -238,10 +255,13 @@ export class StorageSaveRepository implements SaveRepository {
       return createDefaultSnapshot(this.now());
     }
 
-    return {
-      save: parseSave(values[0], this.now()),
+    const parsed = parseSaveDetailed(values[0], this.now());
+    const snapshot: SaveSnapshot = {
+      save: parsed.save,
       settings: parseSettings(values[1]),
     };
+    if (parsed.migrated) snapshot.migrated = true;
+    return snapshot;
   }
 
   async save(save: SaveV3): Promise<void> {

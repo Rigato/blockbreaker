@@ -2,20 +2,26 @@ import { describe, expect, it } from 'vitest';
 import type { MetaProgress } from '../src/game/contracts';
 import {
   META_UNLOCKS,
+  MOD_UNLOCKS,
   STARTER_PERK_IDS,
   getStarterPerkIds,
   getUnlock,
+  getUnlockedModIds,
   getUnlockedPerkIds,
+  isModUnlocked,
   isPerkUnlocked,
 } from '../src/content/meta';
+import { PERK_MOD_BY_ID, PERK_MOD_CATALOG } from '../src/content/perkMods';
 import { PERK_BY_ID, PERK_CATALOG } from '../src/content/perks';
 import {
   COMBO_SPARK_MILESTONES,
   MAX_SPARKS_PER_RUN,
+  MOMENTUM_REFUND,
   SPARKS_PER_BOSS,
   RunSparkWaveClaims,
   capRunSparks,
   getMetaState,
+  migrateMetaForV090,
   purchaseUnlock,
   sanitizeMeta,
   sparksForPhaseClear,
@@ -46,39 +52,51 @@ describe('meta content definitions', () => {
     }
   });
 
-  it('ships the twelve current unlocks with the designed tiers and costs', () => {
+  it('ships the seven current unlocks with the designed tiers and costs', () => {
     expect(
       META_UNLOCKS.map(({ id, tier, cost }) => ({ id, tier, cost })),
     ).toEqual([
       { id: 'second_chance', tier: 1, cost: 12 },
       { id: 'explosive_core', tier: 1, cost: 15 },
       { id: 'sticky_paddle', tier: 1, cost: 18 },
-      { id: 'momentum', tier: 2, cost: 35 },
       { id: 'bombardier', tier: 2, cost: 40 },
-      { id: 'boss_slayer', tier: 2, cost: 45 },
-      { id: 'laser_focus', tier: 3, cost: 65 },
-      { id: 'overcharge', tier: 3, cost: 65 },
       { id: 'hot_streak', tier: 3, cost: 75 },
       { id: 'overkill', tier: 4, cost: 100 },
       { id: 'shield_bash', tier: 4, cost: 110 },
-      { id: 'conductor', tier: 4, cost: 120 },
     ]);
     for (const unlock of META_UNLOCKS) {
       expect(PERK_BY_ID.has(unlock.id)).toBe(true);
     }
   });
 
-  it('partitions the catalog into 10 starters and 12 unlocks', () => {
+  it('ships nineteen mods with valid parent perks', () => {
+    expect(PERK_MOD_CATALOG).toHaveLength(19);
+    expect(MOD_UNLOCKS).toHaveLength(19);
+    for (const mod of PERK_MOD_CATALOG) {
+      expect(PERK_BY_ID.has(mod.parentPerkId)).toBe(true);
+      expect(mod.requiredParentLevel).toBeGreaterThanOrEqual(1);
+      expect(mod.cost).toBeGreaterThan(0);
+      expect(mod.tier).toBeGreaterThanOrEqual(1);
+      expect(mod.tier).toBeLessThanOrEqual(4);
+    }
+    expect(PERK_MOD_BY_ID.get('boss_slayer')?.parentPerkId).toBe('power_ball');
+    expect(PERK_MOD_BY_ID.get('laser_focus')?.parentPerkId).toBe('prism_laser');
+  });
+
+  it('partitions the catalog into 10 starters and 7 unlocks', () => {
     const starter = new Set<string>(STARTER_PERK_IDS);
     for (const unlock of META_UNLOCKS) {
       expect(starter.has(unlock.id)).toBe(false);
     }
     expect(STARTER_PERK_IDS).toHaveLength(10);
-    expect(META_UNLOCKS).toHaveLength(12);
-    expect(PERK_CATALOG).toHaveLength(22);
+    expect(META_UNLOCKS).toHaveLength(7);
+    expect(PERK_CATALOG).toHaveLength(17);
     const all = new Set([...STARTER_PERK_IDS, ...META_UNLOCKS.map((unlock) => unlock.id)]);
-    expect(all.size).toBe(22);
+    expect(all.size).toBe(17);
     expect([...all].sort()).toEqual(PERK_CATALOG.map((perk) => perk.id).sort());
+    for (const mod of PERK_MOD_CATALOG) {
+      expect(PERK_BY_ID.has(mod.id)).toBe(false);
+    }
   });
 
   it('looks up unlocks by id', () => {
@@ -86,6 +104,12 @@ describe('meta content definitions', () => {
       id: 'second_chance',
       tier: 1,
       cost: 12,
+    });
+    expect(getUnlock('boss_slayer')).toMatchObject({
+      id: 'boss_slayer',
+      tier: 2,
+      cost: 26,
+      parentPerkId: 'power_ball',
     });
     expect(getUnlock('not_a_perk')).toBeUndefined();
   });
@@ -110,6 +134,7 @@ describe('meta content definitions', () => {
     expect(unlocked).toContain('second_chance');
     expect(unlocked).toContain('hot_streak');
     expect(unlocked).not.toContain('unknown');
+    expect(unlocked).not.toContain('boss_slayer');
   });
 
   it('reports starter, bought and locked perks', () => {
@@ -119,6 +144,17 @@ describe('meta content definitions', () => {
     expect(isPerkUnlocked(meta, 'second_chance')).toBe(true);
     expect(isPerkUnlocked(meta, 'hot_streak')).toBe(false);
     expect(isPerkUnlocked(meta, 'not_a_perk')).toBe(false);
+  });
+
+  it('reports mod ownership only when the parent perk is owned', () => {
+    const meta: MetaProgress = {
+      sparks: 0,
+      unlocks: ['boss_slayer', 'bombardier_fuse'],
+    };
+    expect(getUnlockedModIds(meta)).toEqual(['boss_slayer']);
+    expect(isModUnlocked(meta, 'boss_slayer')).toBe(true);
+    expect(isModUnlocked(meta, 'bombardier_fuse')).toBe(false);
+    expect(isModUnlocked(meta, 'unknown')).toBe(false);
   });
 });
 
@@ -225,6 +261,41 @@ describe('purchaseUnlock', () => {
       meta: { sparks: 13, unlocks: ['second_chance', 'hot_streak'] },
     });
   });
+
+  it('buys a mod after its parent and rejects it before that', () => {
+    const blocked = purchaseUnlock({ sparks: 100, unlocks: [] }, 'bombardier_fuse');
+    expect(blocked).toMatchObject({ ok: false, error: 'requires' });
+
+    const parent = purchaseUnlock({ sparks: 100, unlocks: [] }, 'bombardier');
+    if (!parent.ok) throw new Error('expected parent purchase');
+    const mod = purchaseUnlock(parent.meta, 'bombardier_fuse');
+    expect(mod).toMatchObject({
+      ok: true,
+      meta: { sparks: 15, unlocks: ['bombardier', 'bombardier_fuse'] },
+    });
+  });
+});
+
+describe('migrateMetaForV090', () => {
+  it('refunds Momentum once and keeps reclassified ids', () => {
+    const migrated = migrateMetaForV090({
+      sparks: 10,
+      unlocks: ['momentum', 'boss_slayer', 'laser_focus', 'second_chance'],
+    });
+    expect(migrated.migrated).toBe(true);
+    expect(migrated.meta.sparks).toBe(10 + MOMENTUM_REFUND);
+    expect(migrated.meta.unlocks).toEqual([
+      'boss_slayer',
+      'laser_focus',
+      'second_chance',
+    ]);
+  });
+
+  it('is a no-op without Momentum', () => {
+    const migrated = migrateMetaForV090({ sparks: 7, unlocks: ['second_chance'] });
+    expect(migrated.migrated).toBe(false);
+    expect(migrated.meta).toEqual({ sparks: 7, unlocks: ['second_chance'] });
+  });
 });
 
 describe('Sparks formulas', () => {
@@ -327,56 +398,64 @@ describe('RunSparkWaveClaims', () => {
 });
 
 describe('getMetaState', () => {
-  it('lists every unlock with catalog presentation and affordability', () => {
-    const state = getMetaState({ sparks: 12, unlocks: [] });
+  it('builds the 17-perk tree with mod children and counts', () => {
+    const state = getMetaState({ sparks: 40, unlocks: [] });
 
-    expect(state.sparks).toBe(12);
-    expect(state.unlocks).toHaveLength(12);
-    expect(state.unlocks.map((unlock) => unlock.id)).toEqual(
-      META_UNLOCKS.map((unlock) => unlock.id),
-    );
+    expect(state.sparks).toBe(40);
+    expect(state.nodes).toHaveLength(17);
+    expect(state.perksUnlocked).toBe(10);
+    expect(state.perksTotal).toBe(17);
+    expect(state.modsUnlocked).toBe(0);
+    expect(state.modsTotal).toBe(19);
 
-    const secondChance = state.unlocks.find(
-      (unlock) => unlock.id === 'second_chance',
-    );
+    const prism = state.nodes.find((node) => node.id === 'prism_laser');
+    expect(prism?.children.map((child) => child.id)).toEqual([
+      'laser_focus',
+      'overcharge',
+      'conductor',
+    ]);
+    expect(prism?.owned).toBe(true);
+    expect(prism?.children[0]?.available).toBe(true);
+    expect(prism?.children[0]?.cost).toBe(36);
+
+    const secondChance = state.nodes.find((node) => node.id === 'second_chance');
     expect(secondChance).toMatchObject({
-      id: 'second_chance',
-      name: PERK_BY_ID.get('second_chance')?.name,
-      description: PERK_BY_ID.get('second_chance')?.description,
+      kind: 'perk',
       cost: 12,
       tier: 1,
-      unlocked: false,
+      owned: false,
       affordable: true,
       available: true,
     });
-
-    const hotStreak = state.unlocks.find(
-      (unlock) => unlock.id === 'hot_streak',
-    );
-    expect(hotStreak?.affordable).toBe(false);
-    expect(hotStreak?.description).not.toBe('');
+    expect(secondChance?.children.map((child) => child.id)).toEqual([
+      'second_chance_trio',
+    ]);
   });
 
-  it('marks owned unlocks and tolerates invalid stored ids', () => {
+  it('marks owned nodes and locks mods behind their parent perk', () => {
     const state = getMetaState({
       sparks: 40,
-      unlocks: ['second_chance', 'second_chance', 'not_a_perk'],
+      unlocks: ['second_chance', 'second_chance', 'not_a_perk', 'boss_slayer'],
     });
 
-    expect(state.sparks).toBe(40);
-    expect(state.unlocks.filter((unlock) => unlock.unlocked)).toHaveLength(1);
-    expect(
-      state.unlocks.find((unlock) => unlock.id === 'second_chance'),
-    ).toMatchObject({ unlocked: true, affordable: true });
-    expect(
-      state.unlocks.find((unlock) => unlock.id === 'explosive_core'),
-    ).toMatchObject({ unlocked: false, affordable: true });
+    expect(state.perksUnlocked).toBe(11);
+    expect(state.modsUnlocked).toBe(1);
+    const secondChance = state.nodes.find((node) => node.id === 'second_chance');
+    expect(secondChance?.owned).toBe(true);
+    expect(secondChance?.children[0]?.available).toBe(true);
+    const bombardier = state.nodes.find((node) => node.id === 'bombardier');
+    expect(bombardier?.owned).toBe(false);
+    expect(bombardier?.children[0]).toMatchObject({
+      id: 'bombardier_fuse',
+      available: false,
+      affordable: false,
+    });
   });
 
   it('sanitizes sparks before building the view', () => {
     const state = getMetaState({ sparks: -9, unlocks: [] });
     expect(state.sparks).toBe(0);
-    expect(state.unlocks.every((unlock) => unlock.affordable === false)).toBe(
+    expect(state.nodes.every((node) => node.owned || !node.affordable)).toBe(
       true,
     );
   });

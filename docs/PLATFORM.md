@@ -185,9 +185,10 @@ Start with a short, skippable tutorial, then blast through 19 levels and 71 wave
 What's inside:
 - 17 brick types, including explosive, regenerative, moving, linked, phased and plated bricks.
 - 10 stage elements: walls, obstacles, deflectors, portals, movers, rotors, gates, presses, belts and rails.
-- 22 perks, from Multiball and Giant Ball to Overkill, Shield Bash and Conductor.
+- 17 perks and 19 perk mods, from Multiball and Giant Ball to Overkill,
+  Shield Bash, Laser Focus and Conductor.
 - Endless mode: infinite waves, rising speed and a boss every five waves.
-- Sparks and the Workshop: unlock 12 extra perks between runs. No paid advantages and no permanent stat boosts.
+- Sparks and the Workshop: unlock 7 extra perks and 19 perk mods between runs. Mods are chosen in the level-up, one per base perk per run; no paid advantages and no permanent stat boosts.
 
 Clear the first world to unlock Endless. Runs last a few minutes, progress saves on your device, and there is no account or download. Play with touch, mouse or keyboard. Free in your browser.
 ```
@@ -215,7 +216,7 @@ Keyboard
 - 1 / 2 / 3: pick a perk card.
 
 Workshop
-- Open the Workshop card in the main menu and spend Sparks to unlock new perks.
+- Open the Workshop card in the main menu and spend Sparks on the perk/mod tree. A mod still has to be chosen in the level-up.
 ```
 
 ## 8. Armadilhas conhecidas

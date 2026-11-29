@@ -17,6 +17,7 @@ import {
   getEndlessStats,
   getPhaseStats,
   parseSave,
+  parseSaveDetailed,
   parseSettings,
 } from '../src/progression/Save';
 
@@ -221,6 +222,40 @@ describe('safe parse', () => {
     });
   });
 
+  it('refunds Momentum and keeps reclassified mod ids on v0.8 saves', () => {
+    const raw = JSON.stringify({
+      version: 3,
+      meta: {
+        sparks: 10,
+        unlocks: ['momentum', 'boss_slayer', 'laser_focus', 'second_chance'],
+      },
+    });
+
+    const detailed = parseSaveDetailed(raw, 1);
+    expect(detailed.migrated).toBe(true);
+    expect(detailed.save.meta).toEqual({
+      sparks: 45,
+      unlocks: ['boss_slayer', 'laser_focus', 'second_chance'],
+    });
+
+    const plain = parseSave(raw, 1);
+    expect(plain.meta.sparks).toBe(45);
+    expect(plain.meta.unlocks).not.toContain('momentum');
+  });
+
+  it('does not refund a save without Momentum', () => {
+    const raw = JSON.stringify({
+      version: 3,
+      meta: { sparks: 10, unlocks: ['second_chance'] },
+    });
+    const detailed = parseSaveDetailed(raw, 1);
+    expect(detailed.migrated).toBe(false);
+    expect(detailed.save.meta).toEqual({
+      sparks: 10,
+      unlocks: ['second_chance'],
+    });
+  });
+
   it('defaults malformed version 2 meta fields', () => {
     const negative = parseSave(
       JSON.stringify({ version: 2, meta: { sparks: -4, unlocks: 'nope' } }),
@@ -382,6 +417,23 @@ describe('StorageSaveRepository', () => {
     await expect(storage.get([GAME_CONFIG.storage.settingsKey])).resolves.toEqual([
       JSON.stringify(settings),
     ]);
+  });
+
+  it('flags a migrated Momentum save so the game can persist it', async () => {
+    const storage = new MemoryStorage();
+    const legacy = JSON.stringify({
+      version: 3,
+      meta: { sparks: 5, unlocks: ['momentum', 'boss_slayer'] },
+    });
+    await storage.set([GAME_CONFIG.storage.saveKey], [legacy]);
+
+    const repository = new StorageSaveRepository(storage, undefined, () => 1);
+    const snapshot = await repository.load();
+    expect(snapshot.migrated).toBe(true);
+    expect(snapshot.save.meta).toEqual({
+      sparks: 40,
+      unlocks: ['boss_slayer'],
+    });
   });
 
   it('uses the configured keys and equal-length arrays', async () => {

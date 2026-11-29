@@ -26,6 +26,36 @@ ad, incluindo wave, results, pause e rewarded; um ad por vez.
 **Consequência:** se outro ad acabou de rodar, a oferta de revive é suprimida e
 a run vai para results. É preferível perder a oferta a encadear anúncios.
 
+## 2026-11-28 — 0.9.0: remover Momentum e reclassificar Boss Slayer
+
+**Contexto:** o dano da bola é inteiro (1–4) contra blocos de 1–5 HP; o bônus
+máximo de +15% do Momentum não muda o número de toques contra nenhum bloco e o
+XP (+30% condicional) perde para Quick Study (+40% incondicional). Boss Slayer
+era um contador secreto que resetava por onda e só pagava em hit de bola no
+chefe.
+**Decisão:** remover `momentum` (refund único de 35 ✦) e retirar `boss_slayer`
+do catálogo base. Boss Slayer vira mod de Power Ball: cargas visíveis, máx. 2,
+persistentes entre ondas, +3 (+1 por nível de Power Ball acima de 1, máx. +5),
+consumidas só por hit direto de bola no chefe.
+**Consequência:** o catálogo base fica com 17 perks; o refund precisa rodar antes
+do `sanitizeMeta` e ser persistido no load. O mod preserva a fantasia de chefe
+sem a carga invisível que resetava sem pagar.
+
+## 2026-11-28 — 0.9.0: mods são evoluções, um ativo por perk
+
+**Contexto:** os três modificadores do Prism Laser ocupavam o pool normal e
+criavam assimetria (nenhuma outra perk tinha mods); auto-aplicar compras
+transformaria a meta em poder permanente, contra a decisão de 2026-11-12.
+**Decisão:** classe de 19 mods comprada no Workshop; cada mod é oferecido no
+level-up quando a perk-base está no nível ≥1, consome o level-up e trava os
+outros mods da mesma base até o fim da run. Não há auto-apply nem stacking.
+Workshop vira árvore por perk-base com toggle Tree/List; save v3 guarda IDs de
+perks e mods no mesmo array.
+**Consequência:** um jogador pode comprar todos os mods e ainda escolher um por
+base por run; o custo de level-up preserva a decisão. A árvore agrupa por base
+para que o subnó fique ao lado da perk que modifica; o tier do mod é preço, não
+posição. Comprar um mod de perk bloqueada falha com `requires`.
+
 ## 2026-11-27 — Bridge × clean
 
 **Contexto:** CrazyGames Basic não aceita SDK/ads externos; Playgama/Y8/Lagged/

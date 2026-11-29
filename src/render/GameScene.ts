@@ -39,6 +39,7 @@ interface BlockSnapshot {
   type: Block['type'];
   hp: number;
   maxHp: number;
+  marked: boolean;
 }
 
 interface BallSnapshot {
@@ -324,6 +325,7 @@ export class GameScene extends Phaser.Scene implements ScenePresentation {
           type: block.type,
           hp: block.hp,
           maxHp: block.maxHp,
+          marked: (block.markedMs ?? 0) > 0,
         };
         this.blockCache.set(block.id, snapshot);
         this.blockDirty = true;
@@ -346,6 +348,11 @@ export class GameScene extends Phaser.Scene implements ScenePresentation {
         snapshot.type = block.type;
         snapshot.hp = block.hp;
         snapshot.maxHp = block.maxHp;
+        const marked = (block.markedMs ?? 0) > 0;
+        if (snapshot.marked !== marked) {
+          snapshot.marked = marked;
+          this.blockDirty = true;
+        }
       }
       if (block.flashMs > 0) anyFlash = true;
     }
@@ -1585,6 +1592,16 @@ export class GameScene extends Phaser.Scene implements ScenePresentation {
     const accent = this.theme.accent;
     for (const block of this.world.blocks) {
       drawBlock(graphics, block, { accent });
+      if ((block.markedMs ?? 0) > 0) {
+        graphics.lineStyle(2, 0xd9c7ff, 0.85);
+        graphics.strokeRoundedRect(
+          block.left + 1,
+          block.top + 1,
+          block.width - 2,
+          block.height - 2,
+          5,
+        );
+      }
     }
     this.blockDirty = false;
   }
@@ -1761,6 +1778,14 @@ export class GameScene extends Phaser.Scene implements ScenePresentation {
       graphics.fillCircle(ball.x, ball.y, ball.radius);
       graphics.fillStyle(ballDamage > 1 ? 0xffffff : 0x9fdcff, 0.95);
       graphics.fillCircle(ball.x - ball.radius * 0.28, ball.y - ball.radius * 0.3, ball.radius * 0.42);
+
+      // Evolution charge (Bounce Back, Charged Guard, Charged Hold): a violet
+      // rim tells the player the next hit is empowered.
+      if (ball.damageBonusHits > 0 && ball.damageBonus > 0) {
+        const pulse = 0.55 + 0.35 * Math.sin(world.timeMs / 110);
+        graphics.lineStyle(2, 0xd9c7ff, pulse);
+        graphics.strokeCircle(ball.x, ball.y, ball.radius + 3.5);
+      }
 
       if (ball.stuck && ball.sticky) {
         const stickyPulse = 0.55 + 0.35 * Math.sin(world.timeMs / 90);

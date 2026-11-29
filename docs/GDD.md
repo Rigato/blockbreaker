@@ -51,7 +51,7 @@ Pilares:
 4. Ganhar XP; ao subir de nível, pausar e escolher 1 de 3 perks.
 5. Limpar todos os blocos (e o chefe, quando houver) para avançar.
 6. Concluir a fase, ganhar Sparks e desbloquear a próxima.
-7. Gastar Sparks no Workshop para liberar perks nas próximas runs.
+7. Gastar Sparks no Workshop para liberar perks e mods nas próximas runs.
 
 Derrota: nenhuma bola ativa ou `timeLimit` zerado. Vitória: limpar todas as
 ondas previstas, incluindo o chefe.
@@ -154,17 +154,35 @@ obstacle; portais não os afetam.
   46…` (base `20 + 10 × (level − 1)`, multiplicador 0,65, desconto de nível 1).
 - Level up pausa a run; 3 cards distintos, sem reroll; fallback `Arcane
   Insight` (+XP) preenche a oferta.
-- Catálogo: **22 perks** = 10 starters + 12 unlocks; níveis e pré-requisitos
-  por perk; Conductor exige Prism Laser.
+- Catálogo base: **17 perks** = 10 starters + 7 unlocks. Níveis e
+  pré-requisitos continuam por perk.
 - Starters: Multiball, Wide Paddle, Power Ball, Quick Study, Arcane Turret,
   Giant Ball, Safety Net, Prism Laser, Foresight, Critical Strike.
-- Reworkadas: Momentum, Bombardier, Boss Slayer, Hot Streak.
-- Tier 4: Overkill (100), Shield Bash (110), Conductor (120).
-- Workshop: 4 tiers, 12 cards, compra determinística; ofertas filtram perks
-  bloqueadas.
+- Unlocks: T1 Second Chance (12), Explosive Core (15), Sticky Paddle (18);
+  T2 Bombardier (40); T3 Hot Streak (75); T4 Overkill (100), Shield Bash (110).
+- **19 perk mods** completam o catálogo; todo main tem ao menos um subnó.
+  Prism Laser tem três ramos (Laser Focus, Overcharge, Conductor); Power Ball
+  carrega Boss Slayer. Mods custam 8–62 ✦ e o catálogo total fica em 925 ✦
+  (370 ✦ só nos mains).
+- **Mods são evoluções, não upgrades automáticos:** são comprados no Workshop,
+  mas só entram em jogo quando escolhidos no level-up. O slot de evolução fica
+  abaixo dos 3 cards e consome o level-up; não sobe o nível da perk-base.
+- **Um mod ativo por perk por run:** escolher Laser Focus trava Overcharge e
+  Conductor até o fim da run. Mods de outras perks continuam elegíveis. A base
+  precisa estar no nível ≥ 1 na run e o mod precisa estar comprado.
+- Boss Slayer é o mod de Power Ball: a cada 10 blocos destruídos arma uma carga
+  (máx. 2, persiste entre ondas); o próximo hit direto de bola no chefe causa +3,
+  +1 por nível de Power Ball acima de 1 (máx. +5). HUD mostra progresso/carga.
+- Workshop: árvore agrupada por perk-base, não por tier de preço. Faixa Starters
+  (10 mains + 12 mods) e Tiers 1–4 (7 mains + 7 mods), com toggle Tree/List e
+  detalhe fixo. Compra determinística; mods de perk bloqueada mostram o requisito.
 - Sparks: onda `1 + floor(blocos/12)`; combo +1 em 5/10/15 (máx. +3/onda);
   chefe +3; clear +6; first clear +6 extra; teto 250/run; anti-farm por onda.
-- Sem poder permanente: meta desbloqueia perks, não atributos.
+- Save v3; `meta.unlocks` guarda IDs de perks e mods. A migração remove
+  `momentum` e devolve 35 ✦; os IDs de Boss Slayer e dos mods do laser são
+  preservados.
+- Sem poder permanente: meta desbloqueia conteúdo (perks e mods); mods ainda
+  custam um level-up e só valem na run em que forem escolhidos.
 
 ## 10. Tutorial
 
@@ -205,9 +223,10 @@ obstacle; portais não os afetam.
 
 ## 13. Fora de escopo
 
-Bônus permanentes de atributos, leaderboards, conquistas, cosméticos, reroll,
-Mundo IV, localização, landscape jogável, letterbox desktop, editor de fases,
-backend/cloud save, Full Launch automático.
+Bônus permanentes de atributos (mods são escolhas de run e custam level-up),
+leaderboards, conquistas, cosméticos, reroll, Mundo IV, localização, landscape
+jogável, letterbox desktop, editor de fases, backend/cloud save, Full Launch
+automático.
 
 ## 14. Fonte de conteúdo
 
