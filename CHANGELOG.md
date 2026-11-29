@@ -29,6 +29,8 @@ design fica no git; os documentos antigos estão em `docs/archive/`.
 - Lock de anúncio em andamento no Bridge e no CrazyGames; `AdOverlay` com safety
   de 300 s; CrazyGames re-arma timeout em `adStarted`.
 - Publicado no itch.io e na Playgama. Gates: 447 unit / 48 E2E.
+- Validado na Playgama: rewarded revive real paga e o Menu pós-rewarded não
+  toca outro anúncio.
 
 ## v0.8.0 — 2026-11-27
 
