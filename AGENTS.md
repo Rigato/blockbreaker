@@ -65,6 +65,11 @@ A estrutura canônica é fixa: `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
 - Agente principal: ao fim de um trabalho, rode a bateria aplicável e **sempre**
   faça commit e push na `main`, salvo instrução explícita do usuário em
   contrário.
+- No checkout principal, antes do push final, rode `npm run build` e
+  `npm run package` e confirme os dois targets (`dist/` bridge e `dist-clean/`
+  clean) e os dois ZIPs/manifestos na versão corrente. Build feito só no
+  worktree não conta como entrega: `/tmp/opencode` pode desaparecer e o checkout
+  principal fica com artefatos velhos.
 - Subagentes: primeiro `opencode/hy4-flash-free#high`; fallback
   `opencode-go/deepseek-v4.1-flash#max`; worktrees em `/tmp/opencode`; **nunca**
   façam merge/push na `main` — devolvem o trabalho ao agente principal.
