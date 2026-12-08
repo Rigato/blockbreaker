@@ -59,6 +59,24 @@ test.describe('level-up evolutions', () => {
     await page.keyboard.press('4');
     await expect(overlay).toBeHidden();
 
+    // The debug strip hides the top bar; reveal it so the perks control is in
+    // its real position, above the play field.
+    await page.evaluate(() => {
+      document.documentElement.removeAttribute('data-debug');
+      const debug = document.getElementById('debug-panel');
+      if (debug) debug.style.display = 'none';
+    });
+    await expect(page.locator('.hud__bar .hud__perks')).toBeVisible();
+    const perksBox = await page.locator('.hud__perks').boundingBox();
+    const barBox = await page.locator('.hud__bar').boundingBox();
+    expect(perksBox).not.toBeNull();
+    expect(barBox).not.toBeNull();
+    if (perksBox && barBox) {
+      expect(perksBox.y).toBeGreaterThanOrEqual(barBox.y - 1);
+      expect(perksBox.y + perksBox.height).toBeLessThanOrEqual(
+        barBox.y + barBox.height + 1,
+      );
+    }
     await page.locator('.hud__perks').click();
     await expect(page.locator('.hud__perk-popover')).toContainText(
       'Prism Laser · Laser Focus',

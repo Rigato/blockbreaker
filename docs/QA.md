@@ -89,7 +89,7 @@ Protocolo para validar diversão, ritmo e balance:
   tutorial, ads, Workshop e o que mudaria primeiro.
 
 O rewarded real e o Menu pós-rewarded foram validados na Playgama com a 0.8.1
-(2026-11-28). O playtest da 0.9.0 deve incluir a árvore do Workshop, a escolha
+(2026-11-28). O playtest da 0.9.1 deve incluir a árvore do Workshop, a escolha
 de evolução e a regra de um mod ativo por perk.
 
 ## 6. Performance

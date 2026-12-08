@@ -66,6 +66,8 @@ ondas previstas, incluindo o chefe.
 - **Sticky Paddle:** prende a bola; tap solta; soltura automática após 2,5 s.
 - **Prism Laser:** exige lançamento explícito na onda e uma bola solta; reset
   bloqueia até o jogador lançar. HUD mostra “Launch the ball first”.
+- **Arcane Turret:** o primeiro disparo também só acontece depois do lançamento
+  explícito da bola; o timer não acumula enquanto ela está presa.
 - **Zoom de layout:** escala de blocos/elementos/chefe (0,68–1,0), não de
   câmera; input do paddle não muda.
 
@@ -220,6 +222,8 @@ obstacle; portais não os afetam.
   procedurais.
 - Áudio eletrônico acelerado, SFX sintetizados em WebAudio, sem samples
   licenciados; reduced motion e budgets de partículas respeitados.
+- HUD do campo: pause e perks ficam na barra superior, fora da faixa de
+  movimento do paddle; o laser segue contextual no canto inferior direito.
 
 ## 13. Fora de escopo
 

@@ -3,6 +3,14 @@
 Formato: versão, data e mudanças de produto/build. O histórico detalhado de
 design fica no git; os documentos antigos estão em `docs/archive/`.
 
+## v0.9.1 — 2026-12-07
+
+- HUD: o botão de perks sai do canto inferior esquerdo (área do paddle) e entra
+  na barra superior, ao lado do pause; o popover abre ancorado na barra.
+- Arcane Turret: só começa a atirar depois do lançamento explícito da bola na
+  onda; o timer não acumula com a bola presa, como no Prism Laser.
+- Gates: 470 unit / 38 arquivos; 49 E2E.
+
 ## v0.9.0 — 2026-11-28
 
 - Catálogo base em 17 perks (10 starters + 7 unlocks) e 19 perk mods; total de

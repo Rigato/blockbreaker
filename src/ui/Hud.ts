@@ -372,6 +372,8 @@ export class Hud {
     perksCount.className = 'hud__perks-count';
 
     perksButton.append(perksLabel, perksCount);
+    // Perks live in the top bar, not over the paddle's travel lane.
+    bar.insertBefore(perksButton, pauseButton);
 
     const hint = document.createElement('p');
     this.hint = hint;
@@ -406,7 +408,7 @@ export class Hud {
 
     laserButton.append(laserRing, laserCore, laserTime, laserNote);
 
-    footer.append(perksButton, hint, laserButton);
+    footer.append(hint, laserButton);
 
     const waveIntro = document.createElement('p');
     this.waveIntro = waveIntro;
@@ -476,8 +478,9 @@ export class Hud {
     perksList.className = 'hud__perk-list';
 
     perksPopover.append(perksTitle, perksList);
+    bar.append(perksPopover);
 
-    section.append(top, tutorialPanel, footer, perksPopover, waveIntro);
+    section.append(top, tutorialPanel, footer, waveIntro);
     options.root.append(section);
 
     this.unsubscribeSparks = gameEvents.on(

@@ -2,8 +2,8 @@
    Compact HUD — narrow portrait shells.
 
    Desktop iframe review sizes (907x510, 1216x684, 800x450, …) squeeze the
-   9:16 shell down to ~250-440px, which starves the default HUD (6px labels,
-   wave text wrapping into five lines). Below 440px the top bar switches to a
+   9:16 shell down to ~250-480px, which starves the default HUD (6px labels,
+   wave text wrapping into five lines). Below 480px the top bar switches to a
    compact two-line layout:
 
      row 1   WAVE 1/4 · CRYSTAL GROVE        Lv 3 · 12/40 XP        [ ⏸ ]
@@ -17,8 +17,8 @@
    Loaded from Hud.ts after style.css, so equal-specificity rules win.
    -------------------------------------------------------------------------- */
 
-/* Tier A — shells up to 440 px. */
-@container (max-width: 440px) {
+/* Tier A — shells up to 480 px. */
+@container (max-width: 480px) {
   .hud {
     padding: clamp(6px, 2.2cqw, 9px);
   }
@@ -30,7 +30,23 @@
   .hud__bar {
     flex-wrap: wrap;
     gap: 3px 6px;
-    padding: 4px 48px 5px 6px; /* right slot for the floating pause button */
+    padding: 4px 88px 5px 6px; /* right slots for perks + floating pause */
+  }
+
+  .hud__perks {
+    position: absolute;
+    top: 4px;
+    right: 48px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .hud__perks-label {
+    font-size: 6px;
+  }
+
+  .hud__perks-count {
+    font-size: 12px;
   }
 
   .hud__wave {
@@ -268,7 +284,22 @@
   .hud__bar {
     gap: 2px 5px;
     min-height: 36px;
-    padding: 3px 44px 4px 5px;
+    padding: 3px 78px 4px 5px;
+  }
+
+  .hud__perks {
+    top: 3px;
+    right: 43px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .hud__perks-label {
+    font-size: 5px;
+  }
+
+  .hud__perks-count {
+    font-size: 11px;
   }
 
   .hud__wave {

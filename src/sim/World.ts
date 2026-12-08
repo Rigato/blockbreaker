@@ -1142,6 +1142,10 @@ export class World {
   private updateTurret(dtMs: number): void {
     const interval = this.modifiersValue.turretInterval;
     if (interval === null) return;
+    // The turret is part of the wave's offense: like the Prism Laser, it stays
+    // offline until the player launches the wave's ball. Do not bank time
+    // while the ball is parked, or the first shot would fire on launch.
+    if (!this.ballLaunched) return;
     this.turretTimerMs += dtMs;
     const target = this.modifiersValue.turretFocus
       ? this.balls.reduce<Ball | null>(

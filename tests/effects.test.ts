@@ -279,6 +279,14 @@ describe('prism laser', () => {
 });
 
 describe('arcane turret', () => {
+  function turretWorld(): World {
+    const world = createWorld();
+    world.blocks.push(keeperBlock());
+    world.spawnStuckBall();
+    world.applyRunModifiers(withMods({ turretInterval: 500 }));
+    return world;
+  }
+
   it('fires automatically and the projectile deals 1 damage', () => {
     const world = createWorld();
     world.blocks.push(keeperBlock());
@@ -309,6 +317,48 @@ describe('arcane turret', () => {
     }
 
     expect(block.hp).toBe(1);
+  });
+
+  it('stays offline until the wave ball is launched', () => {
+    const world = turretWorld();
+
+    for (let step = 0; step < 120; step += 1) {
+      const events = world.step(NO_INPUT, 10);
+      expect(events.some((event) => event.type === 'projectile:fired')).toBe(false);
+    }
+    expect(world.projectiles).toHaveLength(0);
+
+    world.step({ ...NO_INPUT, launch: true }, STEP_MS);
+    let fired = false;
+    for (let step = 0; step < 80 && !fired; step += 1) {
+      fired = world.step(NO_INPUT, 10).some(
+        (event) => event.type === 'projectile:fired',
+      );
+    }
+    expect(fired).toBe(true);
+  });
+
+  it('re-arms only after the next wave ball is launched', () => {
+    const world = turretWorld();
+    world.step({ ...NO_INPUT, launch: true }, STEP_MS);
+
+    let fired = false;
+    for (let step = 0; step < 80 && !fired; step += 1) {
+      fired = world.step(NO_INPUT, 10).some(
+        (event) => event.type === 'projectile:fired',
+      );
+    }
+    expect(fired).toBe(true);
+
+    // A new wave parks the serve ball again; the turret must not bank time
+    // while it waits for the launch.
+    world.reset();
+    expect(world.balls[0]!.stuck).toBe(true);
+    for (let step = 0; step < 120; step += 1) {
+      const events = world.step(NO_INPUT, 10);
+      expect(events.some((event) => event.type === 'projectile:fired')).toBe(false);
+    }
+    expect(world.projectiles).toHaveLength(0);
   });
 
   it('does not fire without the turret modifier', () => {

@@ -1563,6 +1563,7 @@ button {
 
 .hud__bar {
   position: relative;
+  z-index: 3;
   display: flex;
   gap: clamp(6px, 2cqw, 10px);
   align-items: center;
@@ -1714,7 +1715,7 @@ button {
 
 .hud__hint {
   align-self: center;
-  max-width: calc(100% - 132px);
+  max-width: calc(100% - 80px);
   margin: 0;
   padding: 6px 12px;
   border: 1px solid var(--line);
@@ -1833,15 +1834,13 @@ button {
 }
 
 .hud__perks {
-  position: absolute;
-  bottom: 11%;
-  left: clamp(8px, 3cqw, 14px);
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: clamp(36px, 10.5cqw, 44px);
+  height: clamp(36px, 10.5cqw, 44px);
   padding: 0;
   border: 1px solid rgba(179, 136, 255, 0.45);
   border-radius: 8px;
@@ -1883,11 +1882,11 @@ button {
 
 .hud__perk-popover {
   position: absolute;
-  bottom: calc(11% + 52px);
-  left: clamp(8px, 3cqw, 14px);
-  z-index: 2;
-  width: min(230px, calc(100% - 70px));
-  max-height: 40%;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 6;
+  width: min(230px, calc(100vw - 24px));
+  max-height: min(42vh, 300px);
   padding: 8px 10px;
   overflow-y: auto;
   border: 1px solid rgba(179, 136, 255, 0.4);
