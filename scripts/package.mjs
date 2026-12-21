@@ -3,15 +3,25 @@
  * Packages the Vite builds for portal submission.
  *
  * Usage:
- *   node scripts/package.mjs --target all     (default)
+ *   node scripts/package.mjs --target all     (default: bridge + clean)
  *   node scripts/package.mjs --target bridge
  *   node scripts/package.mjs --target clean
+ *   node scripts/package.mjs --target yandex
+ *   node scripts/package.mjs --target y8
+ *   node scripts/package.mjs --target lagged
+ *   node scripts/package.mjs --target bridge,clean,yandex,y8,lagged
  *
  * bridge -> release/blockbreaker-web.zip + release/manifest.json
  * clean  -> release/blockbreaker-web-clean.zip + release/manifest-clean.json
+ * yandex -> release/blockbreaker-web-yandex.zip + release/manifest-yandex.json
+ * y8     -> release/blockbreaker-web-y8.zip + release/manifest-y8.json
+ * lagged -> release/blockbreaker-web-lagged.zip + release/manifest-lagged.json
  *
- * Requires dist/ and/or dist-clean/ from `npm run build`, and the system
- * `zip`/`unzip` commands.
+ * `mock` is dev-only and cannot be packaged. y8 and lagged require their
+ * VITE_* IDs in the environment so a fallback build is never shipped.
+ *
+ * Requires the matching dist* directories from `npm run build:<target>` and
+ * the system `zip`/`unzip` commands.
  */
 import { createHash } from 'node:crypto';
 import {
@@ -32,13 +42,75 @@ const RELEASE_DIR = path.join(ROOT, 'release');
 
 const MB = 1024 * 1024;
 
-const TARGETS = {
+// Local preview hosts are allowed for portal targets so a package built and
+// inspected with `npm run preview` keeps validating.
+const LOCAL_PREVIEW_HOSTS = ['localhost', '127.0.0.1'];
+const YANDEX_TLDS = [
+  'ru',
+  'com',
+  'com.tr',
+  'kz',
+  'by',
+  'ua',
+  'uz',
+  'az',
+  'am',
+  'ge',
+  'kg',
+  'md',
+  'tj',
+  'tm',
+  'ee',
+  'lv',
+  'lt',
+  'fr',
+  'fi',
+  'pl',
+];
+const YANDEX_HOSTS = [
+  ...LOCAL_PREVIEW_HOSTS,
+  ...YANDEX_TLDS.flatMap((tld) => [`games.yandex.${tld}`, `yandex.${tld}`]),
+  'www.w3.org',
+  'phaser.io',
+];
+const Y8_HOSTS = [
+  ...LOCAL_PREVIEW_HOSTS,
+  // Y8 game pages plus the CDN that serves y8.min.js (Y8_SDK_URL).
+  'y8.com',
+  'www.y8.com',
+  'html5.y8.com',
+  'cdn.y8.com',
+  'www.w3.org',
+  'phaser.io',
+];
+const LAGGED_HOSTS = [
+  ...LOCAL_PREVIEW_HOSTS,
+  // Lagged game pages plus the CDN that serves lagged.js (LAGGED_SDK_URL).
+  'lagged.com',
+  'www.lagged.com',
+  'www.w3.org',
+  'phaser.io',
+];
+
+// Portal targets ship no Playgama assets and are bounded like the clean build.
+const PORTAL_LIMITS = {
+  requireBridgeConfig: false,
+  forbidPlaygamaAssets: true,
+  maxFiles: 1_500,
+  maxBytes: 50 * MB,
+  maxZipBytes: 50 * MB,
+  targetZipBytes: null,
+};
+
+export const TARGETS = {
   bridge: {
     label: 'bridge',
     distDir: 'dist',
     zipName: 'blockbreaker-web.zip',
     manifestName: 'manifest.json',
     requireBridgeConfig: true,
+    forbidPlaygamaAssets: false,
+    requiredEnv: [],
     maxFiles: 1_000,
     maxBytes: 250 * MB,
     maxZipBytes: 250 * MB,
@@ -60,6 +132,8 @@ const TARGETS = {
     zipName: 'blockbreaker-web-clean.zip',
     manifestName: 'manifest-clean.json',
     requireBridgeConfig: false,
+    forbidPlaygamaAssets: true,
+    requiredEnv: [],
     maxFiles: 1_500,
     maxBytes: 50 * MB,
     maxZipBytes: 50 * MB,
@@ -71,6 +145,62 @@ const TARGETS = {
       /sdk\.crazygames\.com/i,
       /crazygames\.com/i,
       /1001juegos\.com/i,
+    ],
+  },
+  yandex: {
+    label: 'yandex',
+    distDir: 'dist-yandex',
+    zipName: 'blockbreaker-web-yandex.zip',
+    manifestName: 'manifest-yandex.json',
+    ...PORTAL_LIMITS,
+    requiredEnv: [],
+    // Yandex loads its SDK from the host as ./sdk.js and needs no IDs at
+    // package time; other portals' loaders/domains must never leak in.
+    allowedHosts: new Set(YANDEX_HOSTS),
+    vendorFiles: new Set(),
+    forbiddenTerms: [
+      /playgama/i,
+      /crazygames/i,
+      /laggedapi/i,
+      /lagged\.com/i,
+      /y8sdk/i,
+      /y8\.com/i,
+    ],
+  },
+  y8: {
+    label: 'y8',
+    distDir: 'dist-y8',
+    zipName: 'blockbreaker-web-y8.zip',
+    manifestName: 'manifest-y8.json',
+    ...PORTAL_LIMITS,
+    requiredEnv: ['VITE_Y8_APP_ID', 'VITE_Y8_GAME_ID'],
+    allowedHosts: new Set(Y8_HOSTS),
+    vendorFiles: new Set(),
+    forbiddenTerms: [
+      /playgama/i,
+      /crazygames/i,
+      /ysdk/i,
+      /yandex/i,
+      /laggedapi/i,
+      /lagged\.com/i,
+    ],
+  },
+  lagged: {
+    label: 'lagged',
+    distDir: 'dist-lagged',
+    zipName: 'blockbreaker-web-lagged.zip',
+    manifestName: 'manifest-lagged.json',
+    ...PORTAL_LIMITS,
+    requiredEnv: ['VITE_LAGGED_DEV_ID', 'VITE_LAGGED_PUB_ID'],
+    allowedHosts: new Set(LAGGED_HOSTS),
+    vendorFiles: new Set(),
+    forbiddenTerms: [
+      /playgama/i,
+      /crazygames/i,
+      /ysdk/i,
+      /yandex/i,
+      /y8sdk/i,
+      /y8\.com/i,
     ],
   },
 };
@@ -136,7 +266,29 @@ function hostOf(url) {
   }
 }
 
-function validateTextFile(file, text, target) {
+export function missingRequiredEnv(target, env = process.env) {
+  return (target.requiredEnv ?? []).filter((name) => {
+    const value = env[name];
+    return typeof value !== 'string' || value.trim().length === 0;
+  });
+}
+
+function assertRequiredEnv(target, env = process.env) {
+  const missing = missingRequiredEnv(target, env);
+  if (missing.length === 0) return;
+  fail(
+    `${target.label} package requires ${missing.join(' and ')} in the environment; ` +
+      `without them the bundle boots the fallback adapter instead of the portal SDK. ` +
+      `Set ${missing.join(' and ')} and rebuild with "npm run build:${target.label}" before packaging.`,
+  );
+}
+
+/**
+ * Validates one text asset against the target's path/URL/content rules.
+ * Exported so the unit tests can exercise the allowlist and forbidden-term
+ * rules without building a real dist directory.
+ */
+export function validateTextFile(file, text, target) {
   const issues = [];
 
   if (target.vendorFiles.has(file.relative)) return issues;
@@ -187,14 +339,14 @@ function validateDist(files, target) {
     );
   }
 
-  if (target.label === 'clean') {
+  if (target.forbidPlaygamaAssets) {
     for (const name of names) {
       if (/playgama/i.test(name)) {
-        fail(`${target.distDir}/${name} is a Playgama asset and cannot be in the clean ZIP`);
+        fail(`${target.distDir}/${name} is a Playgama asset and cannot be in the ${target.label} ZIP`);
       }
     }
     if (names.has('playgama-bridge-config.json')) {
-      fail('the clean build must not include playgama-bridge-config.json');
+      fail(`the ${target.label} build must not include playgama-bridge-config.json`);
     }
   }
 
@@ -280,16 +432,38 @@ function sha256(file) {
   return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
-function parseTargets(argv) {
+export function parseTargets(argv) {
   const equals = argv.find((argument) => argument.startsWith('--target='));
   const inline = equals ? equals.slice('--target='.length) : null;
   const index = argv.indexOf('--target');
+  if (index >= 0 && argv[index + 1] === undefined) {
+    fail('missing value for --target');
+  }
   const explicit = index >= 0 ? argv[index + 1] : null;
   const raw = inline ?? explicit ?? 'all';
 
   if (raw === 'all') return ['bridge', 'clean'];
-  if (raw === 'bridge' || raw === 'clean') return [raw];
-  fail(`unknown --target "${raw}"; expected all, bridge or clean`);
+
+  const labels = raw.split(',').map((label) => label.trim());
+  if (labels.some((label) => label.length === 0)) {
+    fail(
+      `invalid --target "${raw}"; expected all, bridge, clean, yandex, y8, lagged or a comma-separated list`,
+    );
+  }
+
+  const selected = [];
+  for (const label of labels) {
+    if (label === 'mock') {
+      fail(
+        '--target mock is dev-only and cannot be packaged; choose bridge, clean, yandex, y8 or lagged',
+      );
+    }
+    if (!Object.hasOwn(TARGETS, label)) {
+      fail(`unknown --target "${label}"; expected all, bridge, clean, yandex, y8 or lagged`);
+    }
+    if (!selected.includes(label)) selected.push(label);
+  }
+  return selected;
 }
 
 function packageTarget(target) {
@@ -348,7 +522,10 @@ function packageTarget(target) {
 function main() {
   const targets = parseTargets(process.argv.slice(2));
 
-  if (targets.length === 2) {
+  // Fail before touching release/ if any selected target is missing its IDs.
+  for (const label of targets) assertRequiredEnv(TARGETS[label]);
+
+  if (targets.length > 1) {
     rmSync(RELEASE_DIR, { recursive: true, force: true });
   }
   mkdirSync(RELEASE_DIR, { recursive: true });
@@ -361,13 +538,21 @@ function main() {
   }
 }
 
-try {
-  main();
-} catch (error) {
-  if (error instanceof PackageError) {
-    console.error(`[package] FAILED: ${error.message}`);
-  } else {
-    console.error('[package] FAILED:', error);
+export const TARGET_NAMES = Object.keys(TARGETS);
+
+const isCliEntry =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isCliEntry) {
+  try {
+    main();
+  } catch (error) {
+    if (error instanceof PackageError) {
+      console.error(`[package] FAILED: ${error.message}`);
+    } else {
+      console.error('[package] FAILED:', error);
+    }
+    process.exitCode = 1;
   }
-  process.exitCode = 1;
 }

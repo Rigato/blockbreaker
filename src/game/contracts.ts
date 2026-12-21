@@ -8,7 +8,13 @@
 
 export type Unsubscribe = () => void;
 
-export type PlatformSource = 'bridge' | 'fallback' | 'crazygames';
+export type PlatformSource =
+  | 'bridge'
+  | 'fallback'
+  | 'crazygames'
+  | 'yandex'
+  | 'y8'
+  | 'lagged';
 export type StorageKind = 'bridge' | 'memory';
 
 export interface StorageService {

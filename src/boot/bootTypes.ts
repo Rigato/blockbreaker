@@ -1,6 +1,12 @@
-import type { PlatformService } from '../game/contracts';
+import type { PlatformService } from '../game/contracts.ts';
 
-export type BuildTarget = 'bridge' | 'clean';
+export type BuildTarget =
+  | 'bridge'
+  | 'clean'
+  | 'yandex'
+  | 'y8'
+  | 'lagged'
+  | 'mock';
 
 /**
  * Result of the platform boot.
@@ -13,7 +19,10 @@ export type BuildTarget = 'bridge' | 'clean';
 export interface BootResult {
   readonly platform: PlatformService;
   readonly elapsedMs: number;
-  /** True when the Bridge global existed but did not become ready. */
+  /**
+   * True when the target's SDK/Bridge was expected but did not become ready.
+   * The portal SDK targets and the Bridge share this flag for the debug panel.
+   */
   readonly bridgeFailed: boolean;
   /** False when saves/settings would be lost on reload. */
   readonly storagePersistent: boolean;

@@ -70,6 +70,10 @@ A estrutura canônica é fixa: `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
   clean) e os dois ZIPs/manifestos na versão corrente. Build feito só no
   worktree não conta como entrega: `/tmp/opencode` pode desaparecer e o checkout
   principal fica com artefatos velhos.
-- Subagentes: primeiro `opencode/hy4-flash-free#high`; fallback
-  `opencode-go/deepseek-v4.1-flash#max`; worktrees em `/tmp/opencode`; **nunca**
-  façam merge/push na `main` — devolvem o trabalho ao agente principal.
+- Subagentes: use os subagentes conforme configurados no sistema (opencode) —
+  cada tipo (coder, debugger, explorer, verifier) tem seu próprio modelo
+  pré-configurado; não especifique modelos manualmente nos dispatches, salvo
+  quando o usuário pedir um modelo diferente no prompt. Sessões orquestradoras
+  não implementam código nem executam testes diretamente: sempre delegam aos
+  subagentes. Worktrees em `/tmp/opencode`; **nunca** façam merge/push na `main`
+  — devolvem o trabalho ao agente principal.
