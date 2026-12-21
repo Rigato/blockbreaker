@@ -4,6 +4,10 @@ node_modules/
 # Builds and local artifacts
 /dist/
 /dist-clean/
+/dist-yandex/
+/dist-y8/
+/dist-lagged/
+/dist-mock/
 /release/
 coverage/
 *.local
