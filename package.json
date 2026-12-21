@@ -23,6 +23,10 @@
     "package": "node scripts/package.mjs --target all",
     "package:bridge": "node scripts/package.mjs --target bridge",
     "package:clean": "node scripts/package.mjs --target clean",
+    "package:yandex": "node scripts/package.mjs --target yandex",
+    "package:y8": "node scripts/package.mjs --target y8",
+    "package:lagged": "node scripts/package.mjs --target lagged",
+    "package:all": "node scripts/package.mjs --target bridge,clean,yandex,y8,lagged",
     "preview": "vite preview --host",
     "preview:clean": "vite preview --host --outDir dist-clean"
   },
