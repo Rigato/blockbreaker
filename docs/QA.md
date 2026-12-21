@@ -10,7 +10,7 @@ protocolo longo de performance e o playtest antigo ficam em
 | Gate | Comando | Referência |
 |---|---|---|
 | TypeScript | `npm run typecheck` | 0 erros |
-| Unitários | `npm test` | 468 testes / 38 arquivos |
+| Unitários | `npm test` | 599 testes / 43 arquivos |
 | Conteúdo | `npm run validate:content` | 19 fases / 71 ondas / 2.781 blocos / 9.392 XP; 17 perks + 19 mods |
 | Bridge config | `node scripts/validate-bridge-config.mjs` | schema 2.4.4, sem URLs externas |
 | Build | `npm run build` | `dist/` + `dist-clean/` |
@@ -56,6 +56,9 @@ Antes de release, testar em build recém-gerada:
   persistindo, aviso de fallback quando aplicável.
 - [ ] Layout: 320×568, 390×844, 430×932, 907×510, 1216×684, 1280×720 e
   1920×1080; portrait, safe area, sem scrollbar.
+- [ ] Desktop/mouse: jogar uma fase com mouse (mover para controlar o paddle,
+  clicar para lançar, clicar card e pause), alvos de clique confortáveis e
+  janela escalando bem; requisito do Y8 (~89% do tráfego é desktop).
 - [ ] Áudio: primeiro gesto, mute em background/ad, retomada.
 - [ ] Console/Network: sem erro, 404 ou request externo inesperado.
 
@@ -65,7 +68,7 @@ Mínimo antes de portal:
 
 - 2 Android/Chrome (um de entrada/4 GB se possível);
 - 1 iPhone/Safari;
-- 1 desktop Chrome/Edge;
+- 1 desktop Chrome/Edge (incluindo uma fase jogada com mouse/teclado);
 - 1 iframe no QA do portal (Playgama/CrazyGames).
 
 Registrar modelo, OS, browser, DPR, memória e resultado. O bot de QA não

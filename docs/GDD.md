@@ -24,7 +24,7 @@ deste mesmo arquivo; não existe um “GDD original” separado.
    ao destruir o último, os elementos desligam na onda.
 10. **Ads:** rewarded só paga em `rewarded`; cooldown único de 60 s após
     qualquer ad; clean sem ads. Detalhes técnicos em
-    [`PLATFORM.md`](PLATFORM.md#ads).
+    [`platforms-mobile.md`](platforms-mobile.md#9-project-platform-contract-boot--ads).
 11. **Economia:** sem ads/loot box/compra de vantagem; Sparks só jogando; teto
     de 250 por run.
 

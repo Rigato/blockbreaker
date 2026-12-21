@@ -4,12 +4,12 @@
 **Scope:** reusable, game-agnostic platform guide for mobile HTML5 builds:
 Yandex Games, Y8, Lagged, Playgama (bridge) and clean/mock. Part 1 can be
 reused by any game; Part 2 holds the specifics of the current game (Bricklike)
-and is completed at the end of the migration.
+and is kept in sync with the repository.
 
 Reading policy: this file is a living spec read **on demand, by section**. Open
 only the portal section for the target you are building or debugging. Do not
 read official docs during ordinary work; fetch them only when creating,
-updating or debugging an adapter (§3). Part 2 is a skeleton until Onda 4.
+updating or debugging an adapter (§3).
 
 ---
 
@@ -241,8 +241,25 @@ updating or debugging an adapter (§3). Part 2 is a skeleton until Onda 4.
 #### Lifecycle
 - `platform.sendMessage('game_ready')` once when the first playable screen
   renders.
-- `platform.sendMessage('gameplay_started')` / `'gameplay_stopped'` on real
-  gameplay transitions.
+- The game's own contract messages are `level_started`, `level_paused`,
+  `level_resumed`, `level_completed` and `level_failed` (with `{ world, level }`
+  payload). **Audited mapping in `BridgeAdapter.sendMessage`:** the adapter
+  forwards every `PlatformMessage` unchanged to
+  `bridge.platform.sendMessage(message, payload ?? {})`; it does not rewrite
+  `level_*` into `gameplay_started`/`gameplay_stopped`.
+  - `game_ready` matches the Bridge message directly (Playgama platform bridge:
+    `gameService.gameReady()`).
+  - On the Playgama platform bridge, all other messages go to
+    `gameService.sendMessage(String(message), payload)` literally; the portal
+    receives `level_started` / `level_paused` / `level_resumed` /
+    `level_completed` / `level_failed` as-is. `gameplay_started` /
+    `gameplay_stopped` are accepted aliases in the Bridge runtime but Bricklike
+    does not emit them.
+  - Host bridges inside the runtime translate `level_started`/`level_resumed`
+    to gameplay start and `level_paused`/`level_completed`/`level_failed` to
+    gameplay stop for SDKs that define those calls (e.g. Yandex
+    `GameplayAPI.start/stop`, Poki `gameplayStart/Stop`). This translation
+    happens inside the Bridge runtime, not in our adapter.
 - Storage through the Bridge store (arrays of equal length); pause via
   `pause_state_changed` plus visibility; audio via `audio_state_changed`.
 
@@ -312,35 +329,350 @@ updating or debugging an adapter (§3). Part 2 is a skeleton until Onda 4.
 
 # Part 2 — Specifics of the current game (Bricklike)
 
-> Skeleton only. **Do not fill during the generic guide phase**; these blocks
-> are completed in **Onda 4** with the final repository state. Part 1 above is
-> the reusable reference for any other mobile HTML5 game of the author.
+> Project-specific contract for the Bricklike repository. Part 1 above is the
+> reusable reference for any other mobile HTML5 game of the author. Published
+> versions and portal status live in the [`README.md`](../README.md); the
+> history of superseded docs lives in [`docs/old/`](old/) and `docs/archive/`.
 
 ## 4. Targets & build commands
 
-TODO(onda-4): table of targets and commands
-(`build:bridge | clean | yandex | y8 | lagged`), output directories, target
-key resolution, and preview/dev defaults for this repository.
+One source tree, six build targets. The target is resolved at build/resolve
+time by `BUILD_TARGET` (env) or a matching Vite `mode` (`bridge`, `clean`,
+`yandex`, `y8`, `lagged`, `mock`), via the alias `@boot-target` in
+`vite.config.ts`; gameplay never branches on platform identity.
+
+| Target | Build command | Output | Boot module / SDK | Default |
+|---|---|---|---|---|
+| `bridge` | `npm run build:bridge` | `dist/` | `platformBootBridge.ts` — vendored Playgama Bridge 2.4.4 (or CrazyGames native adapter on CrazyGames hosts) | `npm run build`, `vite build`, `npm run preview` |
+| `clean` | `npm run build:clean` | `dist-clean/` | `platformBootClean.ts` — `CleanAdapter`, no SDK | `preview:clean` |
+| `yandex` | `npm run build:yandex` | `dist-yandex/` | `platformBootYandex.ts` — relative `./sdk.js` + `YaGames.init()` | — |
+| `y8` | `npm run build:y8` | `dist-y8/` | `platformBootY8.ts` — CDN `y8.min.js` + `y8.sdk().init(...)` | — |
+| `lagged` | `npm run build:lagged` | `dist-lagged/` | `platformBootLagged.ts` — CDN `lagged.js` + `LaggedAPI.init(...)` | — |
+| `mock` | `node scripts/build.mjs --mock` (no npm script) | `dist-mock/` | `platformBootMock.ts` — `FallbackAdapter` only | `npm run dev` (`vite dev`) |
+
+- **Defaults:** `npm run dev` resolves to `mock` (no portal SDK, no network
+  needed, no ads, in-memory storage for the session). A plain `vite build` and
+  `npm run preview` resolve to `bridge`. `npm run build` runs `tsc -b` once and
+  builds `bridge` + `clean` (two targets). `npm run preview` serves `dist/`
+  (bridge); `npm run preview:clean` serves `dist-clean/`.
+- **Resolution order** (`src/boot/buildTarget.ts`): explicit `BUILD_TARGET` >
+  matching Vite mode > default (`dev` → `mock`; `build`/`preview` → `bridge`).
+  `mock` is dev-only and cannot be packaged.
+- **SDK isolation at build time:** `scripts/build.mjs` never leaves Playgama
+  public assets in non-bridge targets (`stripSdkAssets` deletes
+  `playgama-bridge.js`, `playgama-bridge-config.json` and
+  `licenses/playgama-bridge-LICENSE.txt` and fails if any Playgama-named file
+  remains).
+- Vite uses `base: './'`, `assetsDir: 'assets'`, `target: 'es2020'`, no
+  sourcemaps, and an `outDir` per target (`src/boot/buildTarget.ts`).
 
 ## 5. Packaging
 
-TODO(onda-4): ZIP and manifest per target, file naming, root layout
-(`index.html`, vendored runtime/config where applicable), checksum/manifest
-confirmation steps.
+`scripts/package.mjs` validates each `dist*` directory, creates the ZIP with the
+system `zip`, verifies its listing and integrity with `unzip`, and writes the
+manifest with the ZIP SHA-256.
+
+| Target | Package command | ZIP (in `release/`) | Manifest | Source |
+|---|---|---|---|---|
+| `bridge` | `npm run package:bridge` | `blockbreaker-web.zip` | `manifest.json` | `dist/` |
+| `clean` | `npm run package:clean` | `blockbreaker-web-clean.zip` | `manifest-clean.json` | `dist-clean/` |
+| `yandex` | `npm run package:yandex` | `blockbreaker-web-yandex.zip` | `manifest-yandex.json` | `dist-yandex/` |
+| `y8` | `npm run package:y8` | `blockbreaker-web-y8.zip` | `manifest-y8.json` | `dist-y8/` |
+| `lagged` | `npm run package:lagged` | `blockbreaker-web-lagged.zip` | `manifest-lagged.json` | `dist-lagged/` |
+| `mock` | rejected (`--target mock` fails as dev-only) | — | — | `dist-mock/` |
+
+- **Aggregates:** `npm run package` packages `bridge` + `clean` (same as
+  `--target all`). `npm run package:all` packages all five
+  (`bridge,clean,yandex,y8,lagged`, i.e. `--target bridge,clean,yandex,y8,lagged`);
+  when more than one target is selected `release/` is cleared first so the
+  manifest/ZIP set stays consistent. A single-target run only replaces its own
+  ZIP and manifest.
+- **Required IDs (fail-closed):**
+  - `yandex`: none — the SDK is loaded from the host as relative `./sdk.js`.
+  - `y8`: `VITE_Y8_APP_ID` and `VITE_Y8_GAME_ID`.
+  - `lagged`: `VITE_LAGGED_DEV_ID` and `VITE_LAGGED_PUB_ID`.
+  - `y8`/`lagged` packaging fails **before touching `release/`** if any required
+    value is missing or empty. At runtime missing IDs make boot degrade to the
+    fallback adapter (game playable, no ads); the packaging gate prevents
+    shipping such a fallback build. Set the variables in the environment or
+    `.env` (see `.env.example`) and rebuild with `npm run build:<target>`.
+- **ZIP root layout:** `index.html` at the root; relative assets under
+  `assets/`; `bridge` only also carries `playgama-bridge.js` and
+  `playgama-bridge-config.json` at the root (plus Playgama license). No
+  portal-specific tags are injected into `index.html`.
+- **Validation rules:** `index.html` present at root; bridge config present for
+  `bridge`; no Playgama asset names in any non-bridge target; file limits
+  (`bridge` ≤1 000 files / ≤250 MB; `clean` and portal targets ≤1 500 files /
+  ≤50 MB uncompressed and compressed; `clean` warns above 20 MB compressed);
+  paths without leading `/`, `..`, `\` or length >240; text assets (≤8 MB) have
+  no absolute `/...` `src`/`href`/`url()`/import paths, no protocol-relative
+  URLs, and only allowed hosts (§7) and no forbidden terms (§6). Entries in the
+  ZIP must match `dist*` exactly and pass `unzip -t`.
+- **Manifest fields:** `name`, `version` (from `package.json`), `target`,
+  `createdAt`, `zip`, `bytes`, `sha256`, `fileCount`, `uncompressedBytes`,
+  `maxPathLength`, `paths`.
+- **Checksum confirmation:** because every rebuild changes the minified bundle,
+  hashes change on each build/package. Confirm `version`, `fileCount`, path
+  list and `sha256` in the matching `release/manifest*.json` (and re-run
+  `npm run build` before packaging if the `dist*` folder is stale). The package
+  script requires the system `zip` and `unzip` commands.
 
 ## 6. Per-ZIP isolation rules
 
-TODO(onda-4): what is prohibited in each ZIP (e.g. bridge vs clean, SDK
-strings/runtime isolation, allowed target-specific files), plus validation
-scripts that enforce it in this repository.
+**Golden rule:** a ZIP for one portal never contains the SDK, runtime, config,
+loader or portal strings of another portal. Bridge and clean are not
+interchangeable either: bridge → Playgama/itch.io; clean → CrazyGames
+Basic/Kongregate; each SDK target → its own portal.
+
+`scripts/package.mjs` enforces this independently of `scripts/build.mjs` by
+scanning text/code assets for `forbiddenTerms` per target (vendored files listed
+in `vendorFiles` are exempt; only `bridge` has one).
+
+| Target | `forbiddenTerms` (case-insensitive regex) |
+|---|---|
+| `bridge` | none |
+| `clean` | `/playgama/i`, `/sdk\.crazygames\.com/i`, `/crazygames\.com/i`, `/1001juegos\.com/i` |
+| `yandex` | `/playgama/i`, `/crazygames/i`, `/laggedapi/i`, `/lagged\.com/i`, `/y8sdk/i`, `/y8\.com/i` |
+| `y8` | `/playgama/i`, `/crazygames/i`, `/ysdk/i`, `/yandex/i`, `/laggedapi/i`, `/lagged\.com/i` |
+| `lagged` | `/playgama/i`, `/crazygames/i`, `/ysdk/i`, `/yandex/i`, `/y8sdk/i`, `/y8\.com/i` |
+| `mock` | not packaged (dev-only) |
+
+- Non-bridge targets also set `forbidPlaygamaAssets: true`, which rejects any
+  asset file whose name matches `/playgama/i` (the build already strips the
+  three Playgama public files).
+- Bridge and portal targets select their boot module at resolve time through
+  `@boot-target`, so another portal's loader is not present in the bundle in
+  the first place; the package scan is the independent safety net.
+- `tests/packageTargets.test.ts` covers the forbidden-term isolation and host
+  allowlists for every target.
 
 ## 7. Host allowlist
 
-TODO(onda-4): per-target external host allowlist (only the official SDK script
-host for SDK targets; none for clean), and the validation/check used.
+Only the active target's official SDK script may be loaded externally, and
+`index.html` never gets injected portal tags. Each target validates every URL
+found in text/code assets (`src`/`href`/CSS `url()`/imports are also checked
+separately, see §5). `w3.org` (SVG `xmlns`) and `phaser.io` are allowed in all
+targets for technical reasons, not as portal endpoints.
+
+| Target | `allowedHosts` | Oversized / extra justification |
+|---|---|---|
+| `bridge` | `bridge.playgama.com`, `sdk.crazygames.com`, `www.w3.org`, `phaser.io` | Playgama Bridge/config may reference `bridge.playgama.com`; CrazyGames' own SDK is loaded only on its host by the bridge build safety net; no localhost since this build is not previewed as a portal package |
+| `clean` | `www.w3.org`, `phaser.io` | SDK-free build: no portal host at all |
+| `yandex` | `localhost`, `127.0.0.1`, `games.yandex.<tld>`, `yandex.<tld>` (TLDs: ru, com, com.tr, kz, by, ua, uz, az, am, ge, kg, md, tj, tm, ee, lv, lt, fr, fi, pl), `www.w3.org`, `phaser.io` | SDK is relative `./sdk.js` on the host; Yandex domains stay allowed for portal-host references/preview; local preview hosts let a built package be inspected with `npm run preview` |
+| `y8` | `localhost`, `127.0.0.1`, `y8.com`, `www.y8.com`, `html5.y8.com`, `cdn.y8.com`, `www.w3.org`, `phaser.io` | Y8 game pages plus the CDN that serves `y8.min.js` (`https://cdn.y8.com/minimal-sdk/2-0/y8.min.js`); local preview hosts for package inspection |
+| `lagged` | `localhost`, `127.0.0.1`, `lagged.com`, `www.lagged.com`, `www.w3.org`, `phaser.io` | Lagged game pages plus the CDN that serves `lagged.js` (`https://lagged.com/api/rev-share/lagged.js`); local preview hosts for package inspection |
+| `mock` | not packaged | dev-only |
+
+- Validation lives in `scripts/package.mjs` (`extractUrls` + `allowedHosts`);
+  URL extraction runs on code extensions (`.html`, `.htm`, `.css`, `.js`,
+  `.mjs`, `.json`, `.svg`) while other text extensions only get the
+  forbidden-term/path checks. Tests: `tests/packageTargets.test.ts`.
+- The Bridge config itself is additionally validated by
+  `node scripts/validate-bridge-config.mjs` (schema 2.4.4, no external URLs).
 
 ## 8. Store assets & copy
 
-TODO(onda-4): store asset list, sizes/counts per portal, current asset version
-state, and English store copy — inherited from the current `PLATFORM.md`
-sections during the Onda 4 merge/rename.
+Published versions and portal status are in [`README.md`](../README.md); the
+table below is the asset contract.
+
+| Asset | Dimensions | Use |
+|---|---|---|
+| Cover 16:9 | 1920×1080 | CrazyGames, itch.io, Y8 Landscape Promo |
+| Cover 2:3 | 800×1200 | CrazyGames |
+| Cover 1:1 | 800×800 | CrazyGames |
+| Portrait cover | 1080×1920 | Playgama, Y8 Portrait Promo |
+| Screenshots | 390×844 | itch.io/Playgama (9) |
+| Y8 Standard | 760×570 (6) | Y8 |
+| Y8 Widescreen | 1280×720 (6) | Y8 |
+| Y8 Landscape Promo | 1920×1080 (3) | Y8 |
+| Y8 Portrait Promo | 1080×1920 (3) | Y8 |
+| Y8 Game Card | 760×570 (3) | Y8 |
+| Y8 gameplay video | 1280×720, ≥15 s, continuous | Y8 (an edited preview is rejected) |
+
+Current asset state: the `store/y8/` set is from 0.8.0 (6 standard, 6
+widescreen, 3 landscape promo, 3 portrait promo, 3 game cards and a ~30 s
+continuous gameplay video). Older covers/screenshots/previews in
+`store/covers/`, `store/screenshots/` and `store/video/` are from 0.6.1 and need
+regeneration/review before reuse.
+
+### Store copy (English)
+
+**Short description**
+
+```text
+A fast portrait block breaker with roguelite perks. Smash three worlds, stack ridiculous combos and topple nine bosses. Free in your browser.
+```
+
+**Long description**
+
+```text
+Bricklike is a fast, portrait brick breaker with roguelite perks. Break bricks, earn XP and choose one of three random perks at every level-up. Stack multiball, giant balls, lasers and explosive hits until the whole screen melts.
+
+Start with a short, skippable tutorial, then blast through 19 levels and 71 waves across three worlds: Crystal Vale, Neon Lattice and Rustwake. Each world ends with three bosses — nine in total — each with its own attack pattern.
+
+What's inside:
+- 17 brick types, including explosive, regenerative, moving, linked, phased and plated bricks.
+- 10 stage elements: walls, obstacles, deflectors, portals, movers, rotors, gates, presses, belts and rails.
+- 17 perks and 19 perk mods, from Multiball and Giant Ball to Overkill,
+  Shield Bash, Laser Focus and Conductor.
+- Endless mode: infinite waves, rising speed and a boss every five waves.
+- Sparks and the Workshop: unlock 7 extra perks and 19 perk mods between runs. Mods are chosen in the level-up, one per base perk per run; no paid advantages and no permanent stat boosts.
+
+Clear the first world to unlock Endless. Runs last a few minutes, progress saves on your device, and there is no account or download. Play with touch, mouse or keyboard. Free in your browser.
+```
+
+**Controls**
+
+```text
+Touch
+- Drag left or right to move the paddle. The drag is 1:1 in the center and speeds up near the side edges so you can reach the wall.
+- Tap to launch the ball.
+- Tap a perk card to pick it.
+- Tap the laser button when Prism Laser is ready.
+- Tap pause for settings, restart or menu.
+
+Mouse
+- Move the mouse to steer the paddle; click to launch the ball.
+- Click a perk card to pick it.
+- Click pause for settings, restart or menu.
+
+Keyboard
+- ← / →: move the paddle.
+- V: launch the ball.
+- Space / E: fire Prism Laser when the perk is active.
+- P: pause or resume.
+- 1 / 2 / 3: pick a perk card.
+
+Workshop
+- Open the Workshop card in the main menu and spend Sparks on the perk/mod tree. A mod still has to be chosen in the level-up.
+```
+
+## 9. Project platform contract, boot & ads
+
+- `PlatformService` (`src/game/contracts.ts`) is the single platform boundary;
+  adapters live in `src/platform/` (`BridgeAdapter`, `CleanAdapter`,
+  `CrazyGamesAdapter`, `YandexAdapter`, `Y8Adapter`, `LaggedAdapter`,
+  `FallbackAdapter`). Gameplay never branches on platform identity.
+- Boot modules (`src/boot/platformBoot*.ts`) return a `BootResult`
+  (`platform`, `elapsedMs`, `bridgeFailed`, `storagePersistent`,
+  `storageLabel`, `buildTarget`) and degrade to the fallback adapter on missing
+  script/IDs, timeout or init failure. The bridge boot also uses the native
+  `CrazyGamesAdapter` on CrazyGames hosts without loading the Playgama runtime.
+- **Ads product policy (Bricklike):**
+  - Tutorial has no ads.
+  - Campaign: interstitial only when there is a next wave and the cleared wave
+    is a multiple of 3.
+  - Endless: interstitial every 4 waves.
+  - Rewarded revive: once per run, optional, with a no-ad path; coexists with
+    Second Chance.
+  - Results/pause never trigger an ad if any ad finished in the last 60 s.
+  - Clean: no ads and no ad revive.
+- **Technical ad lifecycle (Bricklike):** rewarded pays only on state
+  `rewarded`; `closed` without `rewarded` does not pay. Open timeout 15 s; once
+  `opened`, safety is 180 s (interstitial 90 s). If `closed` arrives before
+  `rewarded`, the adapter waits 500 ms and checks `advertisement.rewardedState`
+  before deciding. Every finished ad records `lastAdFinishedAt`; the 60 s
+  cooldown is the cross-type authority, and the Bridge's
+  `minimumDelayBetweenInterstitial: 60` only covers interstitials. Locks:
+  `adBusy` in `Game` and `adInFlight` in the adapter; `AdOverlay` has a 300 s
+  safety and only leaves on `ad:state finished`.
+- **Bridge config** (`public/playgama-bridge-config.json`, shipped at the root
+  of the bridge ZIP only):
+
+  ```json
+  {
+    "showFullLoadingLogo": false,
+    "showLoadingText": true,
+    "sendAnalyticsEvents": false,
+    "game": { "adaptToSafeArea": true },
+    "advertisement": {
+      "minimumDelayBetweenInterstitial": 60,
+      "initialInterstitialDelay": 0,
+      "interstitial": { "placementFallback": "level_completed" },
+      "rewarded": { "placementFallback": "extra_life" }
+    }
+  }
+  ```
+
+  No Playgama logo/loading screen, no banners, no external URLs;
+  `initialInterstitialDelay: 0` avoids losing the first ad in short phases.
+  `node scripts/validate-bridge-config.mjs` validates it.
+- **Bridge × CrazyGames:** the bridge build carries the native
+  `CrazyGamesAdapter` for CrazyGames hosts, while the clean build contains no
+  Playgama or CrazyGames SDK/strings at all.
+
+## 10. Portals & build requirements
+
+Published versions and status are in [`README.md`](../README.md). The table is
+the build/requirement contract per portal.
+
+| Portal | Build / ZIP | Critical requirements |
+|---|---|---|
+| **Playgama** | bridge (`blockbreaker-web.zip`) | `game_ready`, save via SDK, ≥1 interstitial on a natural pause; review 3–5 days; rejects 100% AI art without refinement |
+| **Y8.com** | y8 (`blockbreaker-web-y8.zip`) | Y8 SDK via CDN (never vendored), continuous gameplay video, comfortable desktop mouse playability (~89% desktop); repeated rejections trigger a 6 h → 5 d cooldown |
+| **Lagged** | lagged (`blockbreaker-web-lagged.zip`) | `LaggedAPI` via CDN with dev/pub IDs; requires AdSense Publisher ID at signup; check store requirements in the dashboard |
+| **itch.io** | bridge (`blockbreaker-web.zip`) | Mobile Friendly; fullscreen; HTML5 iframe donations only; cover 16:9 or 2:3 |
+| **CrazyGames Basic** | clean (`blockbreaker-web-clean.zip`) | ≤50 MB initial (≤20 MB home mobile), ≤1,500 files; manual QA; 7–21 days/≥500 plays; 3 covers, preview, description ≥100 words; no external SDK/ads |
+| **Kongregate** | clean (`blockbreaker-web-clean.zip`) | dev account approval; third-party ad SDKs/own accounts prohibited; screenshots, instructions, age rating and AI disclosure |
+| **GameFlare** | bridge (`blockbreaker-web.zip`) | account blocked by login; do not submit until unblocked |
+
+Universal rules: `index.html` at root, relative paths, English UI/metadata, no
+external requests, no own fullscreen button, no external links, audio unlocked
+on the first gesture, safe areas, DPR 1 on low-memory mobile. **Never send a
+ZIP to the wrong portal** (bridge → Playgama/itch.io; clean → CrazyGames
+Basic/Kongregate; yandex → Yandex Games; y8 → Y8; lagged → Lagged).
+
+## 11. Release process
+
+No tag or release without explicit approval. The process is manual.
+
+1. Run the full battery (`typecheck`, `test`, `validate:content`, bridge
+   config, `build`, `test:e2e`, `package`, plus the target-specific
+   `build:<target>` / `package:<target>` or `package:all` needed for the
+   portals being updated).
+2. Human test: tutorial, campaign, Endless, ads, save, pause, clean, desktop/
+   mouse playability and the portal target.
+3. Review the store assets for the version (old covers/screenshots are 0.6.1;
+   the Y8 set is 0.8.0).
+4. Upload the ZIP to the correct portal (bridge / clean / yandex / y8 /
+   lagged); check the matching manifest `sha256`/version.
+5. Repeat the test in the portal iframe/QA, including real rewarded on
+   Playgama and, where applicable, Yandex/Y8/Lagged.
+6. Record version, date and result in `README.md`/`CHANGELOG.md`.
+7. Only after approval: tag/release.
+
+## 12. Known pitfalls
+
+- Bridge × clean: the clean ZIP cannot contain Playgama/CrazyGames
+  strings/files; packaging validates it.
+- Bridge × portal SDKs: non-bridge builds strip Playgama public assets and
+  every target has its own forbidden-term list; never cross-send ZIPs.
+- Playgama: the external runtime may emit `closed` before `rewarded`; the
+  500 ms grace window and `rewardedState` exist for that. Lifecycle messages
+  are forwarded unchanged (`level_*`); do not assume our adapter emits
+  `gameplay_started/stopped`.
+- Rewarded of 15–30 s: a short timeout is a bug; the adapter separates open
+  (15 s) from open-screen safety (180 s).
+- Y8: the video must be continuous gameplay; an edited preview is rejected.
+  The app/game IDs are mandatory at package time.
+- Lagged: `GEvents.reward` is the current rewarded API; old specs' two-step
+  `VideoAds` no longer exists.
+- CrazyGames: the portrait shell is intentional; resubmitting without specific
+  feedback tends to repeat the rejection.
+- iframe: if `localStorage` is blocked, the clean build falls back to memory
+  and shows the storage hint.
+- ZIP hash changes on every rebuild; confirm it in the manifest.
+
+## 13. Official references
+
+- Playgama Bridge: <https://wiki.playgama.com/playgama/bridge-sdk/api.md> ·
+  <https://github.com/playgama/bridge>
+- Playgama ads: <https://wiki.playgama.com/playgama/bridge-sdk/api/advertisement/rewarded.md>
+- Yandex Games: <https://yandex.com/dev/games/doc/en/llms.txt>
+- Y8: <https://developer.y8.com/>
+- Lagged: <https://lagged.dev/signup>
+- itch.io: <https://itch.io/docs/creators/html5>
+- CrazyGames: <https://docs.crazygames.com/requirements/technical/>
+- Kongregate: <https://blog.kongregate.com/hc/en-us/articles/44205164389005>
+
+Superseded planning spec: [`docs/old/adaptador-multi-sdk-para-plataformas-web.md`](old/adaptador-multi-sdk-para-plataformas-web.md).

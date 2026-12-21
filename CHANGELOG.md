@@ -3,6 +3,24 @@
 Formato: versão, data e mudanças de produto/build. O histórico detalhado de
 design fica no git; os documentos antigos estão em `docs/archive/`.
 
+## v0.10.0 — 2026-12-21
+
+- Plataforma multi-SDK: adapters Yandex Games (`YandexAdapter`), Y8
+  (`Y8Adapter`) e Lagged (`LaggedAdapter`) via contrato `PlatformService`;
+  lifecycle, ads com timeouts/janela de 500 ms, storage com fallback de
+  memória e allowlists de hosts por portal.
+- Boot por target (`@boot-target`): `mock` vira o padrão do `npm run dev`;
+  `vite build`/`preview` seguem `bridge`.
+- Build/empacotamento dos targets de portal + mock: `dist-yandex/`,
+  `dist-y8/`, `dist-lagged/`, `package:{yandex,y8,lagged}`; `package:all` gera
+  os 5 ZIPs + manifestos; isolamento por ZIP (`forbiddenTerms` e `allowedHosts`
+  por target); `package:y8`/`package:lagged` falham sem IDs no ambiente; `mock`
+  é rejeitado no package.
+- Docs: `docs/PLATFORM.md` vira `docs/platforms-mobile.md` (guia reutilizável +
+  específicos do jogo); spec superseded em `docs/old/`; README, AGENTS, QA e
+  DECISIONS atualizados, incluindo a regra de subagentes no AGENTS.md.
+- Sem mudanças de gameplay. Gates: 599 unit / 43 arquivos.
+
 ## v0.9.1 — 2026-12-07
 
 - HUD: o botão de perks sai do canto inferior esquerdo (área do paddle) e entra

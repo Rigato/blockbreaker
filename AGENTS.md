@@ -4,19 +4,19 @@
 
 - Leia `README.md` primeiro: estado atual, comandos, mapa dos documentos e
   política de leitura. Ele é o handoff.
-- Consulte `docs/GDD.md`, `docs/PLATFORM.md` e `docs/QA.md` por seção, sob
-  demanda; não carregue o documento inteiro sem necessidade.
-- `docs/archive/` é histórico e read-only: não leia por padrão e não use como
-  fonte.
+- Consulte `docs/GDD.md`, `docs/platforms-mobile.md` e `docs/QA.md` por
+  seção, sob demanda; não carregue o documento inteiro sem necessidade.
+- `docs/archive/` e `docs/old/` são histórico/superseded e read-only: não leia
+  por padrão e não use como fonte.
 
 ## Documentação
 
-A estrutura canônica é fixa: `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
-`docs/QA.md`, `CHANGELOG.md` e `docs/DECISIONS.md`.
+A estrutura canônica é fixa: `README.md`, `docs/GDD.md`,
+`docs/platforms-mobile.md`, `docs/QA.md`, `CHANGELOG.md` e `docs/DECISIONS.md`.
 
 - Cada informação tem um dono: estado atual no README, design no GDD,
-  plataforma no PLATFORM, testes no QA, histórico no CHANGELOG e o porquê no
-  DECISIONS. Não duplique.
+  plataforma no platforms-mobile, testes no QA, histórico no CHANGELOG e o
+  porquê no DECISIONS. Não duplique.
 - Não crie handoff, status, gap analysis, checklist ou spec versionados.
 - Atualize README/CHANGELOG/DECISIONS quando a mudança exigir.
 - Se uma seção crescer demais, proponha a promoção a documento antes de criar
@@ -29,9 +29,10 @@ A estrutura canônica é fixa: `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
   `npm run test:e2e`, `npm run package`.
 - Rode a bateria completa antes de mudanças em gameplay, save, conteúdo ou
   plataforma.
-- `npm run build` gera **dois** targets: `dist/` (bridge) e `dist-clean/`
-  (clean). `npm run package` gera `blockbreaker-web.zip` e
-  `blockbreaker-web-clean.zip` + manifestos.
+- `npm run build` gera `dist/` (bridge) e `dist-clean/` (clean); por portal há
+  `build:yandex`, `build:y8` e `build:lagged` (6 targets com o `mock` de dev).
+  `npm run package` gera os ZIPs bridge + clean; `npm run package:all` gera os
+  5 ZIPs + manifestos.
 
 ## Invariantes
 
@@ -53,9 +54,12 @@ A estrutura canônica é fixa: `README.md`, `docs/GDD.md`, `docs/PLATFORM.md`,
 - Não altere schema de save, `PlatformService`, catálogo de perks ou economia
   sem aprovação explícita.
 - Não regenere ou substitua assets de loja sem revisão humana.
-- CrazyGames Basic e Kongregate recebem o ZIP **clean**; Playgama, Y8, Lagged e
-  itch.io recebem o **bridge**. Nunca envie o bridge ao CrazyGames nem o clean
-  à Playgama/Y8/Lagged/itch.
+- Cada portal recebe só o seu ZIP: CrazyGames Basic e Kongregate recebem o
+  **clean**; Playgama e itch.io recebem o **bridge**; Yandex Games recebe o
+  **yandex**; Y8 recebe o **y8**; Lagged recebe o **lagged**. Nunca envie um
+  ZIP ao portal errado (ex.: bridge ao CrazyGames, clean à Playgama/Y8/Lagged/
+  itch, ou o ZIP de um SDK a outro portal). `package:y8` e `package:lagged`
+  falham sem os IDs no ambiente.
 
 ## Fluxo
 

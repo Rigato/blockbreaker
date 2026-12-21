@@ -5,7 +5,7 @@
 > promo, 3 game cards e 1 vídeo contínuo). As capas, screenshots e previews
 > desta raiz ainda são da **0.6.1** e precisam de regeneração/revisão humana
 > antes de reutilizar nos outros portais. A especificação por plataforma está
-> em [`../docs/PLATFORM.md`](../docs/PLATFORM.md).
+> em [`../docs/platforms-mobile.md`](../docs/platforms-mobile.md).
 
 Assets de loja regenerados a partir do build de produção `0.6.1` (com exceção
 do conjunto Y8 0.8.0). Capas, screenshots, vídeos e painéis How to Play são
@@ -85,8 +85,9 @@ para revisão e fontes HTML/CSS regeneráveis. Veja `vibetoplist/README.md`.
   contínuo 1280×720. Ver [`y8/README.md`](y8/README.md).
 - **CrazyGames Basic:** ZIP **clean** (`blockbreaker-web-clean.zip`), três
   capas, preview video e descrição ≥ 100 palavras. Não usar Full Launch.
-- **Lagged / Kongregate:** ZIP bridge/clean conforme a spec; requisitos de
+- **Lagged:** ZIP `lagged` (`blockbreaker-web-lagged.zip`); requisitos de
   store ainda a confirmar.
+- **Kongregate:** ZIP **clean**; requisitos de store ainda a confirmar.
 
-Os textos estão em `docs/PLATFORM.md`; o checklist manual está em
-`docs/QA.md` e `docs/PLATFORM.md`.
+Os textos estão em `docs/platforms-mobile.md`; o checklist manual está em
+`docs/QA.md`.

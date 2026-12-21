@@ -4,6 +4,54 @@ Registro append-only de decisões que não são óbvias pelo código. Cada entra
 tem contexto, decisão e consequência. Não reescreva entradas antigas; se mudar
 de ideia, adicione uma nova.
 
+## 2026-12-21 — Multi-SDK via `PlatformService`, não a interface da spec
+
+**Contexto:** a spec multi-SDK (`docs/old/adaptador-multi-sdk-para-plataformas-web.md`)
+propunha `IPlatformSDK` em `src/sdk/` com `showRewarded(): Promise<boolean>` e
+`saveData`/`loadData` síncronos. O projeto já tinha `PlatformService` em
+`src/game/contracts.ts`, maduro e testado, com resultados tipados e storage
+assíncrono.
+**Decisão:** estender `PlatformService`/`src/platform` com `YandexAdapter`,
+`Y8Adapter` e `LaggedAdapter` e boots por target, mantendo `game_ready`/
+`level_*` e `StorageService` assíncrono. O `boolean` do rewarded perde a
+distinção `rewarded | closed | failed | skipped`, e storage síncrono é errado
+para cloud assíncrono.
+**Consequência:** gameplay continua sem `if (platform)` e há um único contrato
+de plataforma; a spec antiga fica superseded em `docs/old/`.
+
+## 2026-12-21 — 5 targets de build, isolamento por ZIP e IDs obrigatórios
+
+**Contexto:** cada portal tem SDK/host próprio e não aceita SDK/runtime de
+outro; um build que cai no fallback por falta de ID passaria despercebido.
+**Decisão:** targets `bridge`, `clean`, `yandex`, `y8` e `lagged` (mais `mock`
+só para dev), cada um com boot/outDir próprios; `package:all` gera os 5 ZIPs +
+manifestos; cada target tem `forbiddenTerms` e `allowedHosts`; `package:y8` e
+`package:lagged` falham sem `VITE_*` IDs; `--target mock` é rejeitado; `yandex`
+não precisa de IDs (`./sdk.js` relativo ao host).
+**Consequência:** um ZIP de portal nunca contém SDK/strings de outro; o envio
+ao portal errado deixa de ser possível por artefato ambíguo.
+
+## 2026-12-21 — `docs/PLATFORM.md` → `docs/platforms-mobile.md` + `docs/old/`
+
+**Contexto:** a PLATFORM.md era específica do Bricklike, enquanto a spec
+multi-SDK tinha partes reutilizáveis; duplicar guia genérico e especificidade
+do jogo causaria divergência.
+**Decisão:** renomear para `docs/platforms-mobile.md`, com Parte 1 genérica e
+reutilizável e Parte 2 específica do Bricklike; mover a spec superseded para
+`docs/old/`; manter o estado atual no README.
+**Consequência:** outro jogo mobile HTML5 reutiliza a Parte 1; `docs/archive/`
+e `docs/old/` não são fonte de verdade.
+
+## 2026-12-21 — Lagged: `GEvents.reward` é a API atual de rewarded
+
+**Contexto:** specs antigas citavam `VideoAds` em duas etapas, que não existe
+mais na documentação oficial do Lagged.
+**Decisão:** o adapter usa `LaggedAPI.APIAds.show(cb)` para interstitial e
+`LaggedAPI.GEvents.reward(canShowReward, rewardSuccess)` para rewarded, com
+checagem de disponibilidade do SDK e fallback `skipped`/`failed`.
+**Consequência:** mudanças no adapter exigem consultar a doc oficial vigente;
+não reintroduzir `VideoAds`.
+
 ## 2026-11-28 — Documentação em 6 documentos, sempre atual
 
 **Contexto:** 23 documentos vivos, handoffs versionados e números duplicados
