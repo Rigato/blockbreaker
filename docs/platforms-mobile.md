@@ -386,7 +386,11 @@ manifest with the ZIP SHA-256.
   (`bridge,clean,yandex,y8,lagged`, i.e. `--target bridge,clean,yandex,y8,lagged`);
   when more than one target is selected `release/` is cleared first so the
   manifest/ZIP set stays consistent. A single-target run only replaces its own
-  ZIP and manifest.
+  ZIP and manifest. **Warning:** any multi-target run — including
+  `npm run package` (`bridge` + `clean`) — wipes the entire `release/`
+  directory first, deleting ZIPs/manifests of other targets that happen to be
+  there; move or back up other targets' artifacts before packaging a different
+  target set (see §12).
 - **Required IDs (fail-closed):**
   - `yandex`: none — the SDK is loaded from the host as relative `./sdk.js`.
   - `y8`: `VITE_Y8_APP_ID` and `VITE_Y8_GAME_ID`.
@@ -663,6 +667,17 @@ No tag or release without explicit approval. The process is manual.
 - iframe: if `localStorage` is blocked, the clean build falls back to memory
   and shows the storage hint.
 - ZIP hash changes on every rebuild; confirm it in the manifest.
+- `release/` wipe on aggregate packaging: when more than one target is
+  selected, `scripts/package.mjs` runs `rmSync(RELEASE_DIR, { recursive: true,
+  force: true })` before writing ZIPs. Thus `npm run package` (target `all` =
+  `bridge` + `clean`) and `npm run package:all` delete **all** of `release/`
+  first, dropping ZIPs/manifests of targets not in that run (e.g. `yandex`,
+  `y8`, `lagged` 0.10.0 were lost this way during 0.11.0). Before packaging a
+  target set, move or back up the other targets' ZIPs/manifests out of
+  `release/`; single-target runs (`package:<target>`) only replace their own
+  files. To restore a dropped ZIP, re-zip from the intact `dist-<target>/` and
+  confirm its `sha256` matches the saved manifest (or rebuild + package that
+  target with its required IDs).
 
 ## 13. Official references
 

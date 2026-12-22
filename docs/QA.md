@@ -131,3 +131,11 @@ DPR.
 5. Assets de store da versão revisados.
 6. Sem P0/P1 aberto; P2 documentado como risco.
 7. Aprovação humana explícita para upload, tag ou release.
+
+> **Aviso `release/`:** `npm run package` (`bridge` + `clean`) e
+> `npm run package:all` apagam todo o conteúdo de `release/` antes de gerar os
+> ZIPs, derrubando artefatos de outros targets que estejam lá. Antes de rodar
+> package de outro conjunto de targets, mova/proteja os ZIPs e manifestos
+> existentes; para restaurar, re-zipe do `dist-<target>/` intacto e confira o
+> `sha256` contra o manifesto (ou re-build + package do target com os IDs).
+> Detalhes em `docs/platforms-mobile.md` §12.
