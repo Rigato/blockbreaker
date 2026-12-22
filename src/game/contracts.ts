@@ -11,7 +11,6 @@ export type Unsubscribe = () => void;
 export type PlatformSource =
   | 'bridge'
   | 'fallback'
-  | 'crazygames'
   | 'yandex'
   | 'y8'
   | 'lagged';

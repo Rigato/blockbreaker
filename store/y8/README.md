@@ -78,12 +78,12 @@ não há cortes internos.
 
 ## Reuso em outras plataformas
 
-- **1920×1080 key art/stills** — candidatos a capa 16:9 do CrazyGames/itch.io.
+- **1920×1080 key art/stills** — candidatos a capa 16:9 do itch.io.
 - **1080×1920 key art/stills** — candidatos à capa/screenshots do Playgama.
 - **760×570 e 1280×720 stills** — reutilizáveis em Lagged/Kongregate **se** o
   portal aceitar essas dimensões; confirmar no painel.
-- **Vídeo contínuo** — específico do Y8; o CrazyGames usa os previews editados
-  de `store/video/`.
+- **Vídeo contínuo** — específico do Y8; os previews editados de
+  `store/video/` ficam para Playgama/itch.io.
 - O Y8 não pede ZIP; o upload do jogo continua separado.
 
 ## Conferência rápida

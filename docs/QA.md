@@ -1,6 +1,6 @@
 # QA — Bricklike
 
-**Atualizado:** 2026-11-28  
+**Atualizado:** 2026-12-22  
 **Escopo:** como validar o jogo e o pacote. Comandos e critérios atuais; o
 protocolo longo de performance e o playtest antigo ficam em
 [`archive/qa/`](archive/qa/).
@@ -10,7 +10,7 @@ protocolo longo de performance e o playtest antigo ficam em
 | Gate | Comando | Referência |
 |---|---|---|
 | TypeScript | `npm run typecheck` | 0 erros |
-| Unitários | `npm test` | 599 testes / 43 arquivos |
+| Unitários | `npm test` | 559 testes / 42 arquivos |
 | Conteúdo | `npm run validate:content` | 19 fases / 71 ondas / 2.781 blocos / 9.392 XP; 17 perks + 19 mods |
 | Bridge config | `node scripts/validate-bridge-config.mjs` | schema 2.4.4, sem URLs externas |
 | Build | `npm run build` | `dist/` + `dist-clean/` |
@@ -31,7 +31,7 @@ Workshop, evolução, ads, revive, layout, storage e clean.
 - **Plataforma:** adapters bridge/clean/mock, storage, ads, eventos e timeouts.
 - **UI/E2E:** fluxo real no navegador, incluindo iframe/clean e mobile.
 - **Pacote:** `package.mjs` valida allowlist do bridge e proíbe
-  Playgama/CrazyGames no clean.
+  Playgama e termos de outros portais no clean.
 
 ## 3. QA manual por run
 
@@ -52,7 +52,7 @@ Antes de release, testar em build recém-gerada:
   trava os outros mods da base e mostra o mod no popover de perks.
 - [ ] Save 0.9: save 0.8 com Momentum devolve 35 Sparks uma vez, mantém os IDs
   reclassificados e não duplica o refund no reload.
-- [ ] Clean: sem requests a Playgama/CrazyGames, sem botão de ad, storage
+- [ ] Clean: sem requests a Playgama/SDKs de portal, sem botão de ad, storage
   persistindo, aviso de fallback quando aplicável.
 - [ ] Layout: 320×568, 390×844, 430×932, 907×510, 1216×684, 1280×720 e
   1920×1080; portrait, safe area, sem scrollbar.
@@ -69,7 +69,7 @@ Mínimo antes de portal:
 - 2 Android/Chrome (um de entrada/4 GB se possível);
 - 1 iPhone/Safari;
 - 1 desktop Chrome/Edge (incluindo uma fase jogada com mouse/teclado);
-- 1 iframe no QA do portal (Playgama/CrazyGames).
+- 1 iframe no QA do portal (Playgama/Kongregate).
 
 Registrar modelo, OS, browser, DPR, memória e resultado. O bot de QA não
 substitui jogador.

@@ -1,9 +1,5 @@
 import type { PlatformService } from '../game/contracts';
 import { GAME_CONFIG } from '../game/config';
-import {
-  createCrazyGamesService,
-  isCrazyGamesHost,
-} from '../platform/CrazyGamesAdapter';
 import { createBridgeService } from '../platform/BridgeAdapter';
 import { createFallbackAdapter } from '../platform/FallbackAdapter';
 import { getBridge } from '../platform/bridgeGlobal';
@@ -14,13 +10,9 @@ function browserLanguage(): string {
   return navigator.language || 'en';
 }
 
-function isCrazyGamesRuntime(): boolean {
-  return typeof window !== 'undefined' && isCrazyGamesHost(window.location.hostname);
-}
-
 /**
- * Loads the vendored Playgama Bridge only outside CrazyGames. The script is in
- * the ZIP root (public/playgama-bridge.js) and never comes from a portal CDN.
+ * Loads the vendored Playgama Bridge. The script is in the ZIP root
+ * (public/playgama-bridge.js) and never comes from a portal CDN.
  */
 function loadPlaygamaBridge(timeoutMs: number): Promise<boolean> {
   if (getBridge()) return Promise.resolve(true);
@@ -75,15 +67,6 @@ function result(
  */
 export async function bootPlatform(): Promise<BootResult> {
   const startedAt = performance.now();
-
-  // CrazyGames gets the native adapter and never loads the Playgama runtime.
-  if (isCrazyGamesRuntime()) {
-    const crazyGames = await createCrazyGamesService(
-      GAME_CONFIG.boot.bridgeInitTimeoutMs,
-    );
-    if (crazyGames) return result(crazyGames, startedAt, false);
-    return result(createFallbackAdapter(browserLanguage()), startedAt, true);
-  }
 
   const hadBridgeGlobal = getBridge() !== undefined;
   const loaded = await loadPlaygamaBridge(GAME_CONFIG.boot.bridgeInitTimeoutMs);

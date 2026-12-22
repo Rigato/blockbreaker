@@ -2,7 +2,7 @@ import { createCleanAdapter } from '../platform/CleanAdapter';
 import type { BootResult } from './bootTypes';
 
 /**
- * Boots the clean build: no Playgama Bridge, no CrazyGames SDK, no ads.
+ * Boots the clean build: no Playgama Bridge, no portal SDK, no ads.
  * Persistence uses browser storage through the clean platform adapter.
  */
 export async function bootPlatform(): Promise<BootResult> {

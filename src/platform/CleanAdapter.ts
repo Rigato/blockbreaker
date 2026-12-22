@@ -37,7 +37,7 @@ function documentIsHidden(): boolean {
 }
 
 /**
- * Platform used by the clean ZIP: no Playgama Bridge, no CrazyGames SDK and no
+ * Platform used by the clean ZIP: no Playgama Bridge, no portal SDK and no
  * ads. Save/settings use browser storage; visibility and focus events provide
  * the pause signal that the SDK would otherwise deliver.
  *

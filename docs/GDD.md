@@ -209,7 +209,7 @@ obstacle; portais não os afetam.
   de 500 ms para `closed → rewarded`.
 - Cooldown único de 60 s após qualquer ad (wave, results, pause, rewarded);
   nenhum ad começa com outro aberto.
-- Clean (CrazyGames Basic/Kongregate): sem ads e sem revive por anúncio.
+- Clean (Kongregate): sem ads e sem revive por anúncio.
 
 ## 12. Direção visual e sonora
 

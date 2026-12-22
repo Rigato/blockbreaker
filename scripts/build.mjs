@@ -3,7 +3,7 @@
  * Builds the portal targets from one source tree.
  *
  * - bridge (default): dist/ with the Playgama Bridge runtime/config;
- * - clean: dist-clean/ without Playgama or CrazyGames SDK;
+ * - clean: dist-clean/ without Playgama or portal SDK;
  * - yandex: dist-yandex/ with the Yandex Games SDK loaded from the host;
  * - y8: dist-y8/ with the Y8 SDK loaded from its CDN;
  * - lagged: dist-lagged/ with the Lagged SDK loaded from its CDN;

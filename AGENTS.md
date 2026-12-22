@@ -46,20 +46,20 @@ A estrutura canônica é fixa: `README.md`, `docs/GDD.md`,
 
 ## Aprovação
 
-- Não publique em portal/store (itch.io, Playgama, Y8, CrazyGames, Kongregate,
-  Lagged, GameFlare) nem crie tag/release sem aprovação explícita.
+- Não publique em portal/store (itch.io, Playgama, Y8, Kongregate, Lagged,
+  GameFlare) nem crie tag/release sem aprovação explícita.
 - GitHub Pages é a superfície de teste, não uma publicação de portal. O push de
   fim de trabalho na `main` atualiza o Pages; isso não conta como publicar nos
   portais.
 - Não altere schema de save, `PlatformService`, catálogo de perks ou economia
   sem aprovação explícita.
 - Não regenere ou substitua assets de loja sem revisão humana.
-- Cada portal recebe só o seu ZIP: CrazyGames Basic e Kongregate recebem o
-  **clean**; Playgama e itch.io recebem o **bridge**; Yandex Games recebe o
-  **yandex**; Y8 recebe o **y8**; Lagged recebe o **lagged**. Nunca envie um
-  ZIP ao portal errado (ex.: bridge ao CrazyGames, clean à Playgama/Y8/Lagged/
-  itch, ou o ZIP de um SDK a outro portal). `package:y8` e `package:lagged`
-  falham sem os IDs no ambiente.
+- Cada portal recebe só o seu ZIP: Kongregate recebe o **clean**; Playgama e
+  itch.io recebem o **bridge**; Yandex Games recebe o **yandex**; Y8 recebe o
+  **y8**; Lagged recebe o **lagged**. Nunca envie um ZIP ao portal errado
+  (ex.: bridge à Kongregate, clean à Playgama/Y8/Lagged/itch, ou o ZIP de um
+  SDK a outro portal). `package:y8` e `package:lagged` falham sem os IDs no
+  ambiente.
 
 ## Fluxo
 

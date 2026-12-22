@@ -486,7 +486,7 @@ function packageTarget(target) {
   if (target.targetZipBytes !== null && zipBytes > target.targetZipBytes) {
     console.warn(
       `[package] warning: ${target.zipName} is ${(zipBytes / MB).toFixed(1)} MiB; ` +
-        `the CrazyGames target is ${(target.targetZipBytes / MB).toFixed(0)} MiB`,
+        `the clean target warns at ${(target.targetZipBytes / MB).toFixed(0)} MiB as a conservative portal limit`,
     );
   }
 

@@ -15,8 +15,8 @@ drafts para revisão humana; a submissão nos portais continua manual.
 
 | Arquivo | Dimensão | Uso |
 |---|---|---|
-| `cover-landscape-1920x1080.png` | 1920×1080 | capa 16:9 / CrazyGames / itch.io |
-| `cover-portrait-800x1200.png` | 800×1200 | capa 2:3 / CrazyGames |
+| `cover-landscape-1920x1080.png` | 1920×1080 | capa 16:9 / itch.io |
+| `cover-portrait-800x1200.png` | 800×1200 | capa 2:3 / itch.io |
 | `cover-portrait-1080x1920.png` | 1080×1920 | capa portrait / Playgama |
 | `cover-square-800x800.png` | 800×800 | capa 1:1 |
 | `cover-contact-sheet.png` | 1608×674 | revisão interna |
@@ -83,11 +83,12 @@ para revisão e fontes HTML/CSS regeneráveis. Veja `vibetoplist/README.md`.
 - **Y8.com:** 6 standard 760×570, 6 widescreen 1280×720, 3 landscape promo
   1920×1080, 3 portrait promo 1080×1920, 3 game cards 760×570 e 1 vídeo
   contínuo 1280×720. Ver [`y8/README.md`](y8/README.md).
-- **CrazyGames Basic:** ZIP **clean** (`blockbreaker-web-clean.zip`), três
-  capas, preview video e descrição ≥ 100 palavras. Não usar Full Launch.
 - **Lagged:** ZIP `lagged` (`blockbreaker-web-lagged.zip`); requisitos de
   store ainda a confirmar.
 - **Kongregate:** ZIP **clean**; requisitos de store ainda a confirmar.
+
+Histórico: CrazyGames foi retirado como alvo de submissão mobile em 2026-12-22
+(ver `docs/DECISIONS.md`); o ZIP clean segue apenas para o Kongregate.
 
 Os textos estão em `docs/platforms-mobile.md`; o checklist manual está em
 `docs/QA.md`.

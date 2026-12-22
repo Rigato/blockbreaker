@@ -4,6 +4,20 @@ Registro append-only de decisões que não são óbvias pelo código. Cada entra
 tem contexto, decisão e consequência. Não reescreva entradas antigas; se mudar
 de ideia, adicione uma nova.
 
+## 2026-12-22 — Remover CrazyGames como alvo mobile
+
+**Contexto:** o Bricklike é um jogo mobile portrait; a build clean `0.8.0` foi
+recusada pelo CrazyGames, a revisão do portal é lenta e o CrazyGames foca
+jogos desktop.
+**Decisão:** CrazyGames deixa de ser alvo de submissão para jogos mobile como
+o Bricklike; `CrazyGamesAdapter` e a detecção nativa no boot bridge foram
+removidos; o target `clean` permanece para o Kongregate; o conjunto de portais
+por jogo será escolhido pelo perfil (mobile vs desktop).
+**Consequência:** `clean` é Kongregate-only; `bridge` segue para
+Playgama/itch.io; o bridge vendorizado mantém suporte a hosts CrazyGames sem
+compromisso de submissão; a pendência de envio da `0.9.1` clean ao CrazyGames
+é encerrada.
+
 ## 2026-12-21 — Multi-SDK via `PlatformService`, não a interface da spec
 
 **Contexto:** a spec multi-SDK (`docs/old/adaptador-multi-sdk-para-plataformas-web.md`)

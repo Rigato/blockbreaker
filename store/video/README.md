@@ -3,7 +3,7 @@
 > **Y8.com:** estes arquivos são previews **editados**, com cortes e fecho de
 > capa; o Y8 exige gameplay **contínuo, sem cortes**. Use
 > [`../y8/video/bricklike-gameplay-y8-1280x720.mp4`](../y8/video/bricklike-gameplay-y8-1280x720.mp4)
-> para o Y8 e mantenha estes previews para CrazyGames/Playgama.
+> para o Y8 e mantenha estes previews para Playgama/itch.io.
 
 Gerados a partir do build de produção `0.6.1` e das capas atuais, com gameplay
 real e sem áudio.
@@ -12,8 +12,8 @@ real e sem áudio.
 
 | Arquivo | Especificação | Uso |
 |---|---|---|
-| `bricklike-preview.mp4` | 1920×1080 (16:9), 19,1 s, H.264, ~2,3 MB | CrazyGames landscape / portais |
-| `bricklike-preview-portrait.mp4` | 1080×1620 (2:3), 19,1 s, H.264, ~4,1 MB | CrazyGames portrait / mobile |
+| `bricklike-preview.mp4` | 1920×1080 (16:9), 19,1 s, H.264, ~2,3 MB | landscape / portais |
+| `bricklike-preview-portrait.mp4` | 1080×1620 (2:3), 19,1 s, H.264, ~4,1 MB | portrait / mobile |
 
 ## Conteúdo
 

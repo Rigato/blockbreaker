@@ -4,22 +4,22 @@ Portrait block breaker with roguelite progression. The repository, package, live
 URL and ZIP keep the technical slug `blockbreaker`. The game is built with
 Phaser 3.90, strict TypeScript, Vite 8, Vitest and Playwright.
 
-**Live:** itch.io and Playgama at `0.9.0` · **GitHub Pages:** bridge `0.9.1` · **Local:** `0.10.0` (push pendente)
+**Live:** itch.io and Playgama at `0.9.0` · **GitHub Pages:** bridge `0.9.1` · **Local:** `0.11.0` (push pendente)
 
 ## Estado atual
 
 | Item | Valor |
 |---|---|
-| Versão | `0.10.0` (local no branch de trabalho; push para a `main` pendente) |
+| Versão | `0.11.0` (local no branch de trabalho; push para a `main` pendente) |
 | Publicado | `0.9.0` no itch.io e Playgama (bridge) |
 | Y8 | `0.8.0` em análise; o ZIP `y8` depende de `VITE_Y8_APP_ID`/`VITE_Y8_GAME_ID` |
 | Lagged | pendente; o ZIP `lagged` depende de `VITE_LAGGED_DEV_ID`/`VITE_LAGGED_PUB_ID` |
-| CrazyGames | `0.8.0` clean recusada; a `0.9.1` clean não foi enviada |
+| CrazyGames | removido como alvo mobile em 2026-12-22; `clean` é Kongregate-only (ver `docs/DECISIONS.md`) |
 | GitHub Pages | bridge `0.9.1` |
 | Ads na Playgama | rewarded revive real e Menu pós-rewarded validados na `0.8.1` (2026-11-28) |
-| Gates | 599 unit / 43 arquivos; 49 E2E; conteúdo 19 fases / 71 ondas / 2.781 blocos / 9.392 XP |
+| Gates | 559 unit / 42 arquivos; 49 E2E; conteúdo 19 fases / 71 ondas / 2.781 blocos / 9.392 XP |
 | Targets | 6: `bridge`, `clean`, `yandex`, `y8`, `lagged` e `mock` (dev) |
-| Próximo passo | push da `0.10.0`; configurar os IDs Y8/Lagged e gerar os ZIPs; validar a `0.9.1` no Pages; decidir o envio da `0.9.1` clean ao CrazyGames |
+| Próximo passo | push da `0.11.0`; configurar os IDs Y8/Lagged e gerar os ZIPs; validar a `0.9.1` no Pages |
 
 Nenhuma tag ou GitHub Release foi criada. O estado detalhado de publicação,
 riscos e próximos passos vive aqui; não há handoff versionado.
@@ -37,7 +37,7 @@ riscos e próximos passos vive aqui; não há handoff versionado.
 ```bash
 npm ci
 npm run typecheck
-npm test                 # 599 unit / 43 arquivos
+npm test                 # 559 unit / 42 arquivos
 npm run validate:content
 node scripts/validate-bridge-config.mjs
 npm run dev              # mock (padrão do dev)
@@ -108,16 +108,16 @@ release/        ZIPs + manifestos (gerados, não commitados)
 | Target | SDK | Destino | Saída |
 |---|---|---|---|
 | `bridge` | Playgama Bridge 2.4.4 local | Playgama, itch.io | `dist/` + `blockbreaker-web.zip` (`manifest.json`) |
-| `clean` | nenhum | CrazyGames Basic, Kongregate | `dist-clean/` + `blockbreaker-web-clean.zip` (`manifest-clean.json`) |
+| `clean` | nenhum | Kongregate | `dist-clean/` + `blockbreaker-web-clean.zip` (`manifest-clean.json`) |
 | `yandex` | Yandex SDK `./sdk.js` (host) | Yandex Games | `dist-yandex/` + `blockbreaker-web-yandex.zip` (`manifest-yandex.json`) |
 | `y8` | Y8 SDK via CDN (`y8.min.js`) | Y8 | `dist-y8/` + `blockbreaker-web-y8.zip` (`manifest-y8.json`) |
 | `lagged` | Lagged SDK via CDN (`lagged.js`) | Lagged | `dist-lagged/` + `blockbreaker-web-lagged.zip` (`manifest-lagged.json`) |
 | `mock` | nenhum (fallback) | dev (`npm run dev`) | `dist-mock/`, não empacotável |
 
 **Nunca** envie um ZIP ao portal errado: `bridge` é só para Playgama/itch.io,
-`clean` só para CrazyGames Basic/Kongregate, `yandex` só para Yandex Games,
+`clean` só para Kongregate, `yandex` só para Yandex Games,
 `y8` só para Y8 e `lagged` só para Lagged. O clean não contém Playgama,
-SDK/strings do CrazyGames nem ads; cada target tem sua própria lista de termos
+SDK/strings de portal nem ads; cada target tem sua própria lista de termos
 proibidos e allowlist de hosts (ver `docs/platforms-mobile.md`).
 
 ## Licença e créditos

@@ -3,6 +3,18 @@
 Formato: versão, data e mudanças de produto/build. O histórico detalhado de
 design fica no git; os documentos antigos estão em `docs/archive/`.
 
+## v0.11.0 — 2026-12-22
+
+- CrazyGames removido como alvo de submissão mobile: `CrazyGamesAdapter`,
+  detecção nativa no boot bridge e a identidade `crazygames` de
+  `PlatformSource` foram removidos; o boot `bridge` sempre carrega o runtime
+  Playgama vendorizado (que mantém suporte a hosts CrazyGames no runtime).
+- `clean` passa a ser Kongregate-only; `forbiddenTerms` do clean e o host
+  `sdk.crazygames.com` na allowlist do bridge permanecem como safety net.
+- Docs (README, AGENTS, GDD, QA, platforms-mobile, DECISIONS, store) e aviso
+  de tamanho do clean atualizados; package.json em `0.11.0`.
+- Sem mudanças de gameplay. Gates: 559 unit / 42 arquivos.
+
 ## v0.10.0 — 2026-12-21
 
 - Plataforma multi-SDK: adapters Yandex Games (`YandexAdapter`), Y8

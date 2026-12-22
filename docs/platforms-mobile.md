@@ -343,7 +343,7 @@ time by `BUILD_TARGET` (env) or a matching Vite `mode` (`bridge`, `clean`,
 
 | Target | Build command | Output | Boot module / SDK | Default |
 |---|---|---|---|---|
-| `bridge` | `npm run build:bridge` | `dist/` | `platformBootBridge.ts` — vendored Playgama Bridge 2.4.4 (or CrazyGames native adapter on CrazyGames hosts) | `npm run build`, `vite build`, `npm run preview` |
+| `bridge` | `npm run build:bridge` | `dist/` | `platformBootBridge.ts` — vendored Playgama Bridge 2.4.4 | `npm run build`, `vite build`, `npm run preview` |
 | `clean` | `npm run build:clean` | `dist-clean/` | `platformBootClean.ts` — `CleanAdapter`, no SDK | `preview:clean` |
 | `yandex` | `npm run build:yandex` | `dist-yandex/` | `platformBootYandex.ts` — relative `./sdk.js` + `YaGames.init()` | — |
 | `y8` | `npm run build:y8` | `dist-y8/` | `platformBootY8.ts` — CDN `y8.min.js` + `y8.sdk().init(...)` | — |
@@ -421,8 +421,8 @@ manifest with the ZIP SHA-256.
 
 **Golden rule:** a ZIP for one portal never contains the SDK, runtime, config,
 loader or portal strings of another portal. Bridge and clean are not
-interchangeable either: bridge → Playgama/itch.io; clean → CrazyGames
-Basic/Kongregate; each SDK target → its own portal.
+interchangeable either: bridge → Playgama/itch.io; clean → Kongregate;
+each SDK target → its own portal.
 
 `scripts/package.mjs` enforces this independently of `scripts/build.mjs` by
 scanning text/code assets for `forbiddenTerms` per target (vendored files listed
@@ -477,9 +477,9 @@ table below is the asset contract.
 
 | Asset | Dimensions | Use |
 |---|---|---|
-| Cover 16:9 | 1920×1080 | CrazyGames, itch.io, Y8 Landscape Promo |
-| Cover 2:3 | 800×1200 | CrazyGames |
-| Cover 1:1 | 800×800 | CrazyGames |
+| Cover 16:9 | 1920×1080 | itch.io, Y8 Landscape Promo |
+| Cover 2:3 | 800×1200 | itch.io |
+| Cover 1:1 | 800×800 | spare (historically CrazyGames) |
 | Portrait cover | 1080×1920 | Playgama, Y8 Portrait Promo |
 | Screenshots | 390×844 | itch.io/Playgama (9) |
 | Y8 Standard | 760×570 (6) | Y8 |
@@ -551,13 +551,13 @@ Workshop
 
 - `PlatformService` (`src/game/contracts.ts`) is the single platform boundary;
   adapters live in `src/platform/` (`BridgeAdapter`, `CleanAdapter`,
-  `CrazyGamesAdapter`, `YandexAdapter`, `Y8Adapter`, `LaggedAdapter`,
-  `FallbackAdapter`). Gameplay never branches on platform identity.
+  `YandexAdapter`, `Y8Adapter`, `LaggedAdapter`, `FallbackAdapter`). Gameplay
+  never branches on platform identity.
 - Boot modules (`src/boot/platformBoot*.ts`) return a `BootResult`
   (`platform`, `elapsedMs`, `bridgeFailed`, `storagePersistent`,
   `storageLabel`, `buildTarget`) and degrade to the fallback adapter on missing
-  script/IDs, timeout or init failure. The bridge boot also uses the native
-  `CrazyGamesAdapter` on CrazyGames hosts without loading the Playgama runtime.
+  script/IDs, timeout or init failure. The bridge boot always loads the
+  vendored Playgama runtime, which internally handles its supported hosts.
 - **Ads product policy (Bricklike):**
   - Tutorial has no ads.
   - Campaign: interstitial only when there is a next wave and the cleared wave
@@ -597,9 +597,10 @@ Workshop
   No Playgama logo/loading screen, no banners, no external URLs;
   `initialInterstitialDelay: 0` avoids losing the first ad in short phases.
   `node scripts/validate-bridge-config.mjs` validates it.
-- **Bridge × CrazyGames:** the bridge build carries the native
-  `CrazyGamesAdapter` for CrazyGames hosts, while the clean build contains no
-  Playgama or CrazyGames SDK/strings at all.
+- **Bridge × portal SDKs:** the bridge build carries the vendored Playgama
+  runtime (whose vendor code still supports CrazyGames hosts without a
+  submission commitment), while the clean build contains no Playgama or portal
+  SDK/strings at all.
 
 ## 10. Portals & build requirements
 
@@ -612,15 +613,14 @@ the build/requirement contract per portal.
 | **Y8.com** | y8 (`blockbreaker-web-y8.zip`) | Y8 SDK via CDN (never vendored), continuous gameplay video, comfortable desktop mouse playability (~89% desktop); repeated rejections trigger a 6 h → 5 d cooldown |
 | **Lagged** | lagged (`blockbreaker-web-lagged.zip`) | `LaggedAPI` via CDN with dev/pub IDs; requires AdSense Publisher ID at signup; check store requirements in the dashboard |
 | **itch.io** | bridge (`blockbreaker-web.zip`) | Mobile Friendly; fullscreen; HTML5 iframe donations only; cover 16:9 or 2:3 |
-| **CrazyGames Basic** | clean (`blockbreaker-web-clean.zip`) | ≤50 MB initial (≤20 MB home mobile), ≤1,500 files; manual QA; 7–21 days/≥500 plays; 3 covers, preview, description ≥100 words; no external SDK/ads |
 | **Kongregate** | clean (`blockbreaker-web-clean.zip`) | dev account approval; third-party ad SDKs/own accounts prohibited; screenshots, instructions, age rating and AI disclosure |
 | **GameFlare** | bridge (`blockbreaker-web.zip`) | account blocked by login; do not submit until unblocked |
 
 Universal rules: `index.html` at root, relative paths, English UI/metadata, no
 external requests, no own fullscreen button, no external links, audio unlocked
 on the first gesture, safe areas, DPR 1 on low-memory mobile. **Never send a
-ZIP to the wrong portal** (bridge → Playgama/itch.io; clean → CrazyGames
-Basic/Kongregate; yandex → Yandex Games; y8 → Y8; lagged → Lagged).
+ZIP to the wrong portal** (bridge → Playgama/itch.io; clean → Kongregate;
+yandex → Yandex Games; y8 → Y8; lagged → Lagged).
 
 ## 11. Release process
 
@@ -657,8 +657,9 @@ No tag or release without explicit approval. The process is manual.
   The app/game IDs are mandatory at package time.
 - Lagged: `GEvents.reward` is the current rewarded API; old specs' two-step
   `VideoAds` no longer exists.
-- CrazyGames: the portrait shell is intentional; resubmitting without specific
-  feedback tends to repeat the rejection.
+- CrazyGames (historical, no longer a mobile target): the portrait shell is
+  intentional; resubmitting without specific feedback tends to repeat the
+  rejection. CrazyGames remains out of scope for mobile games like Bricklike.
 - iframe: if `localStorage` is blocked, the clean build falls back to memory
   and shows the storage hint.
 - ZIP hash changes on every rebuild; confirm it in the manifest.
